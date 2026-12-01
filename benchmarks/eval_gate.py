@@ -1,45 +1,117 @@
-"""Wave-2 eval gate: ROC-AUC >= 0.96 on FaceForensics++/ASVspoof,
-<=1% FPR on compressed authentic media, OOD slice reported.
+"""Wave-2 eval gate (ADR-0002 §2): AUC >= 0.96 in-dist, FPR <= 1%,
+OOD AUC >= 0.80 with n >= 200 — all three required for PASS.
 
 This is a GATE, not a benchmark of the verify path. It evaluates a
 candidate scorer (``veritas_id.scoring.TrustScorer``) against labeled
-datasets. No datasets => SKIP with exit 0 and an explicit message —
-metrics are never fabricated (AGENTS.md: never claim benchmarks without
-running them).
+datasets and writes ``docs/eval/gate-result.json`` — the artifact
+``scoring.gate_passed()`` hard-checks before any non-Null scorer may
+serve traffic. Metrics are never fabricated: no datasets => SKIP.
 
-Dataset layout expected (env-overridable):
-  VERITAS_EVAL_FFPP   -> dir with authentic/ and manipulated/ subdirs
-  VERITAS_EVAL_ASVSPOOF -> dir with real/ (bonafide) and fake/ subdirs
-  VERITAS_EVAL_OOD    -> optional dir of out-of-distribution media
+Dataset contract: each env-pointed dir contains ``manifest.jsonl`` with
+one JSON object per line: {"path", "label", "source", "generator"?}.
+``path`` is relative to the manifest dir; ``label`` is "authentic"/0 or
+"manipulated"/1 ("real"/"fake"/"deepfake" accepted as aliases).
+Optional "mime" overrides the extension-derived MIME type.
+
+Env:
+  VERITAS_EVAL_FFPP      -> dataset dir (manifest.jsonl)
+  VERITAS_EVAL_ASVSPOOF  -> dataset dir (manifest.jsonl)
+  VERITAS_EVAL_OOD       -> OOD dataset dir (manifest.jsonl, labeled)
 
 Usage:
-  PYTHONPATH=src .venv/bin/python benchmarks/eval_gate.py
+  PYTHONPATH=src .venv/bin/python benchmarks/eval_gate.py [--strict]
+  --strict: SKIP exits 1 (CI mode once datasets are configured).
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
+import json
 import os
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 AUC_THRESHOLD = 0.96
 FPR_THRESHOLD = 0.01
+OOD_AUC_THRESHOLD = 0.80
+OOD_MIN_N = 200
+GATE_VERSION = 1
+ARTIFACT_PATH = ROOT / "docs" / "eval" / "gate-result.json"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
+_POSITIVE = {"manipulated", "fake", "deepfake", 1, "1"}
+_NEGATIVE = {"authentic", "real", "bonafide", 0, "0"}
 
 
-def _collect(root: str | None, *subdirs: str) -> list[Path]:
-    if not root:
-        return []
-    base = Path(root)
-    files: list[Path] = []
-    for sub in subdirs:
-        d = base / sub
-        if d.is_dir():
-            files.extend(p for p in d.rglob("*") if p.suffix.lower() in IMAGE_EXTS)
-    return sorted(files)
+def _load_manifest(dataset_dir: str, name: str) -> tuple[list[dict[str, Any]], str]:
+    """Return (entries, manifest_sha256). Raises ValueError on bad input."""
+    base = Path(dataset_dir)
+    manifest = base / "manifest.jsonl"
+    raw = manifest.read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    entries: list[dict[str, Any]] = []
+    for lineno, line in enumerate(raw.decode().splitlines(), 1):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{name}: manifest.jsonl:{lineno}: bad JSON") from exc
+        if not isinstance(obj, dict) or "path" not in obj or "label" not in obj:
+            raise ValueError(f"{name}: manifest.jsonl:{lineno}: needs path+label")
+        label = obj["label"]
+        if label in _POSITIVE:
+            obj["_y"] = 1
+        elif label in _NEGATIVE:
+            obj["_y"] = 0
+        else:
+            raise ValueError(f"{name}: manifest.jsonl:{lineno}: bad label {label!r}")
+        obj["_abspath"] = str((base / str(obj["path"])).resolve())
+        entries.append(obj)
+    if not entries:
+        raise ValueError(f"{name}: empty manifest")
+    return entries, sha
+
+
+def _mime_for(entry: dict[str, Any]) -> str:
+    mime = entry.get("mime")
+    if isinstance(mime, str) and mime:
+        return mime
+    suffix = Path(str(entry["path"])).suffix.lower()
+    return "image/png" if suffix == ".png" else "image/jpeg"
+
+
+def _score_entries(
+    scorer: Any, entries: list[dict[str, Any]], name: str
+) -> tuple[list[float], list[int], int]:
+    """Score entries; returns (scores, labels, abstained_count)."""
+    scores: list[float] = []
+    labels: list[int] = []
+    abstained = 0
+    for e in entries:
+        p = Path(str(e["_abspath"]))
+        if not p.is_file() or p.suffix.lower() not in IMAGE_EXTS:
+            abstained += 1
+            continue
+        try:
+            s = scorer.score(p.read_bytes(), _mime_for(e))
+        except Exception:  # noqa: BLE001 - scorer failure counts as abstention
+            abstained += 1
+            continue
+        if s is None:
+            abstained += 1
+            continue
+        scores.append(float(s))
+        labels.append(int(e["_y"]))
+    if abstained:
+        print(f"WARN: {name}: {abstained} files missing/unscorable/abstained")
+    return scores, labels, abstained
 
 
 def _roc_auc(scores: list[float], labels: list[int]) -> float:
@@ -68,59 +140,151 @@ def _fpr_at_threshold(scores: list[float], labels: list[int], thr: float) -> flo
     return sum(1 for s in neg if s >= thr) / len(neg)
 
 
+def _write_artifact(
+    verdict: str,
+    scorer: Any,
+    datasets: list[dict[str, Any]],
+    metrics: dict[str, Any],
+) -> None:
+    payload = {
+        "gate_version": GATE_VERSION,
+        "timestamp": datetime.now(UTC).isoformat(),
+        "verdict": verdict,
+        "scorer_id": getattr(scorer, "scorer_id", type(scorer).__name__),
+        "scorer_version": getattr(scorer, "scorer_version", "unknown"),
+        "formula_version": getattr(scorer, "formula_version", "unversioned"),
+        "w_prov": getattr(scorer, "w_prov", 0.5),
+        "datasets": datasets,
+        "metrics": metrics,
+    }
+    ARTIFACT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    ARTIFACT_PATH.write_text(json.dumps(payload, indent=2) + "\n")
+    print(f"artifact: {ARTIFACT_PATH}")
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Wave-2 eval gate (ADR-0002)")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="SKIP exits 1 (CI mode once datasets are configured)",
+    )
+    args = parser.parse_args()
+
     from veritas_id.scoring import get_scorer
 
     scorer = get_scorer()
-    ffpp = os.environ.get("VERITAS_EVAL_FFPP")
-    asv = os.environ.get("VERITAS_EVAL_ASVSPOOF")
-
-    files = _collect(ffpp, "authentic", "manipulated") + _collect(
-        asv, "real", "bonafide", "fake"
-    )
-    if not files:
+    dataset_dirs = {
+        "ffpp": os.environ.get("VERITAS_EVAL_FFPP"),
+        "asvspoof": os.environ.get("VERITAS_EVAL_ASVSPOOF"),
+    }
+    configured = {k: v for k, v in dataset_dirs.items() if v}
+    if not configured:
         print(
             "SKIP: no eval datasets configured. Set VERITAS_EVAL_FFPP and/or "
-            "VERITAS_EVAL_ASVSPOOF. Gate remains CLOSED (trust_score stays "
-            "null) until this reports PASS on real data."
+            "VERITAS_EVAL_ASVSPOOF (each a dir with manifest.jsonl). Gate "
+            "remains CLOSED (trust_score stays null) until PASS on real data."
         )
-        return 0
+        _write_artifact("SKIP", scorer, [], {})
+        return 1 if args.strict else 0
 
-    scores: list[float] = []
-    labels: list[int] = []
-    for f in files:
-        parent = f.parent.name.lower()
-        is_manipulated = any(
-            k in parent for k in ("manipulated", "fake", "deepfake")
-        )
-        data = f.read_bytes()
-        s = scorer.score(data, "image/jpeg")
-        if s is None:
-            print(f"SKIP: scorer abstained on {f}")
-            return 0
-        scores.append(float(s))
-        labels.append(1 if is_manipulated else 0)
+    datasets_meta: list[dict[str, Any]] = []
+    all_scores: list[float] = []
+    all_labels: list[int] = []
+    total_abstained = 0
+    try:
+        for name, d in configured.items():
+            entries, sha = _load_manifest(d, name)
+            s, y, ab = _score_entries(scorer, entries, name)
+            total_abstained += ab
+            datasets_meta.append(
+                {
+                    "name": name,
+                    "manifest_sha256": sha,
+                    "n_pos": sum(y),
+                    "n_neg": len(y) - sum(y),
+                    "n_scored": len(s),
+                }
+            )
+            all_scores.extend(s)
+            all_labels.extend(y)
+    except (OSError, ValueError) as exc:
+        print(f"FAIL: dataset error: {exc}")
+        _write_artifact("FAIL", scorer, datasets_meta, {})
+        return 1
 
-    auc = _roc_auc(scores, labels)
-    # Operating point: threshold chosen to keep FPR <= 1% on authentic
-    neg_scores = sorted(s for s, y in zip(scores, labels) if y == 0)
-    thr_idx = max(0, int(len(neg_scores) * (1 - FPR_THRESHOLD)) - 1)
-    thr = neg_scores[min(thr_idx, len(neg_scores) - 1)] if neg_scores else 0.5
-    fpr = _fpr_at_threshold(scores, labels, thr)
-
-    print(f"n={len(files)} auc={auc:.4f} (gate >={AUC_THRESHOLD}) "
-          f"fpr@thr={fpr:.4f} (gate <={FPR_THRESHOLD}) thr={thr:.3f}")
-
+    ood_auc: float | None = None
+    ood_n = 0
     ood_dir = os.environ.get("VERITAS_EVAL_OOD")
     if ood_dir:
-        ood = _collect(ood_dir)
-        ood_scores = [scorer.score(f.read_bytes(), "image/jpeg") for f in ood]
-        ood_scores = [s for s in ood_scores if s is not None]
-        if ood_scores:
-            print(f"ood n={len(ood_scores)} mean_score={sum(ood_scores)/len(ood_scores):.3f}")
+        try:
+            ood_entries, ood_sha = _load_manifest(ood_dir, "ood")
+            os_, oy, oab = _score_entries(scorer, ood_entries, "ood")
+            total_abstained += oab
+            if len(os_) >= 2 and 0 < sum(oy) < len(oy):
+                ood_auc = _roc_auc(os_, oy)
+            ood_n = len(os_)
+            datasets_meta.append(
+                {
+                    "name": "ood",
+                    "manifest_sha256": ood_sha,
+                    "n_pos": sum(oy),
+                    "n_neg": len(oy) - sum(oy),
+                    "n_scored": len(os_),
+                }
+            )
+            print(f"ood n={ood_n} auc={ood_auc if ood_auc is None else f'{ood_auc:.4f}'}")
+        except (OSError, ValueError) as exc:
+            print(f"FAIL: OOD dataset error: {exc}")
+            _write_artifact("FAIL", scorer, datasets_meta, {})
+            return 1
 
-    passed = auc >= AUC_THRESHOLD and fpr <= FPR_THRESHOLD
-    print("GATE:", "PASS" if passed else "FAIL")
+    metrics: dict[str, Any] = {"ood_auc": ood_auc, "ood_n": ood_n}
+    try:
+        auc = _roc_auc(all_scores, all_labels)
+        neg_scores = sorted(s for s, y in zip(all_scores, all_labels) if y == 0)
+        thr_idx = max(0, int(len(neg_scores) * (1 - FPR_THRESHOLD)) - 1)
+        thr = neg_scores[min(thr_idx, len(neg_scores) - 1)] if neg_scores else 0.5
+        fpr = _fpr_at_threshold(all_scores, all_labels, thr)
+    except ValueError as exc:
+        print(f"FAIL: cannot compute metrics: {exc}")
+        _write_artifact("FAIL", scorer, datasets_meta, metrics)
+        return 1
+    metrics.update(
+        {"auc": round(auc, 4), "fpr_at_threshold": round(fpr, 4), "threshold": round(thr, 4)}
+    )
+
+    print(
+        f"n={len(all_scores)} auc={auc:.4f} (gate >={AUC_THRESHOLD}) "
+        f"fpr@thr={fpr:.4f} (gate <={FPR_THRESHOLD}) thr={thr:.3f} "
+        f"abstained={total_abstained}"
+    )
+
+    passed = (
+        auc >= AUC_THRESHOLD
+        and fpr <= FPR_THRESHOLD
+        and ood_auc is not None
+        and ood_auc >= OOD_AUC_THRESHOLD
+        and ood_n >= OOD_MIN_N
+        and total_abstained == 0
+    )
+    reasons = []
+    if auc < AUC_THRESHOLD:
+        reasons.append(f"auc {auc:.4f} < {AUC_THRESHOLD}")
+    if fpr > FPR_THRESHOLD:
+        reasons.append(f"fpr {fpr:.4f} > {FPR_THRESHOLD}")
+    if ood_auc is None or ood_n < OOD_MIN_N:
+        reasons.append(f"ood missing/small (n={ood_n}, need >={OOD_MIN_N})")
+    elif ood_auc < OOD_AUC_THRESHOLD:
+        reasons.append(f"ood_auc {ood_auc:.4f} < {OOD_AUC_THRESHOLD}")
+    if total_abstained:
+        reasons.append(f"{total_abstained} files abstained/unscorable")
+    for r in reasons:
+        print(f"FAIL reason: {r}")
+
+    verdict = "PASS" if passed else "FAIL"
+    print("GATE:", verdict)
+    _write_artifact(verdict, scorer, datasets_meta, metrics)
     return 0 if passed else 1
 
 
