@@ -31,6 +31,7 @@ class VerifyResult:
     verdict: Verdict
     manifest_summary: dict[str, Any] | None = None
     reason: str | None = None
+    trust_score: float | None = None
     trust_store_freshness: str = "bundled"
 
 
@@ -154,8 +155,14 @@ def verify_manifest(data: bytes) -> VerifyResult:
 
     codes = _failure_codes(results)
     verdict = _map_verdict(state, codes)
+    # Trust score seam (Wave 2): scorer abstains until eval_gate.py passes;
+    # response keeps trust_score=null meanwhile (D4/TODOS contract).
+    from veritas_id.scoring import get_scorer
+
+    trust_score = get_scorer().score(data, "application/octet-stream")
     return VerifyResult(
         verdict=verdict,
         manifest_summary=summary,
         reason=None if verdict == Verdict.VALID else (codes[0] if codes else state),
+        trust_score=trust_score,
     )

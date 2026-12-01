@@ -22,6 +22,12 @@ designed before implementation.
   detectors degrade to ~68% on unseen generators (D^3, CVPR'25).
 - **Contract:** `/v1/verify` already reserves `trust_score` (null) in the
   response schema; Wave 2 fills it only after the gate passes.
+- **Wave-2 scaffolding landed (2026-12-01):** `src/veritas_id/scoring.py`
+  defines the `TrustScorer` protocol + `NullScorer` (the only permitted
+  scorer pre-gate; `VERITAS_ML_ENABLED=1` is a no-op until a gated detector
+  exists). `benchmarks/eval_gate.py` implements the gate: AUC>=0.96 +
+  FPR<=1% on FF++/ASVspoof env-configured datasets, OOD slice reported,
+  honest SKIP when datasets absent. Detector stack itself still TODO.
 
 ## WebAuthn attestation binding
 
