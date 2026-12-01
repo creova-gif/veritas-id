@@ -22,6 +22,10 @@ _GATE_RESULT_ENV = "VERITAS_GATE_RESULT_PATH"
 _DEFAULT_GATE_RESULT = Path("docs/eval/gate-result.json")
 _GATE_MAX_AGE = timedelta(days=180)
 _SUPPORTED_GATE_VERSIONS = {1}
+# ADR-0002 §2: a PASS only counts when it was measured on the contracted
+# datasets — at least one in-dist set (FF++/ASVspoof) plus the OOD slice.
+_INDIST_NAMES = {"ffpp", "asvspoof"}
+_REQUIRED_DATASET_NAMES = {"ood"}
 
 
 class TrustScorer(Protocol):
@@ -110,6 +114,14 @@ def gate_passed(*, scorer_id: str, scorer_version: str) -> bool:
     if raw.get("gate_version") not in _SUPPORTED_GATE_VERSIONS:
         return False
     if raw.get("scorer_id") != scorer_id or raw.get("scorer_version") != scorer_version:
+        return False
+    datasets = raw.get("datasets")
+    names = {
+        d.get("name")
+        for d in datasets
+        if isinstance(d, dict)
+    } if isinstance(datasets, list) else set()
+    if not (names & _INDIST_NAMES) or not _REQUIRED_DATASET_NAMES <= names:
         return False
     try:
         ts = datetime.fromisoformat(str(raw.get("timestamp", "")))

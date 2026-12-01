@@ -18,7 +18,10 @@ def _artifact(tmp_path: Path, **overrides: object) -> Path:
         "scorer_version": "1.2.3",
         "formula_version": "fv1",
         "w_prov": 0.5,
-        "datasets": [],
+        "datasets": [
+            {"name": "ffpp", "manifest_sha256": "x", "n_pos": 1, "n_neg": 1},
+            {"name": "ood", "manifest_sha256": "y", "n_pos": 1, "n_neg": 1},
+        ],
         "metrics": {},
     }
     payload.update(overrides)
@@ -54,6 +57,23 @@ def test_gate_passed_rejects_stale(tmp_path: Path, monkeypatch) -> None:
     stale = (datetime.now(UTC) - timedelta(days=181)).isoformat()
     monkeypatch.setenv(
         "VERITAS_GATE_RESULT_PATH", str(_artifact(tmp_path, timestamp=stale))
+    )
+    assert not gate_passed(scorer_id="detector-x", scorer_version="1.2.3")
+
+
+def test_gate_passed_rejects_missing_required_datasets(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv(
+        "VERITAS_GATE_RESULT_PATH",
+        str(_artifact(tmp_path, datasets=[{"name": "toy", "n_pos": 1, "n_neg": 1}])),
+    )
+    assert not gate_passed(scorer_id="detector-x", scorer_version="1.2.3")
+
+
+def test_gate_passed_rejects_null_datasets(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv(
+        "VERITAS_GATE_RESULT_PATH", str(_artifact(tmp_path, datasets=None))
     )
     assert not gate_passed(scorer_id="detector-x", scorer_version="1.2.3")
 
