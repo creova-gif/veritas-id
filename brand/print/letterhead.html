@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VeritasID — Letterhead</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); color: var(--ink-900); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; position: relative; background: var(--paper-100); padding: 22mm 20mm 26mm; display: flex; flex-direction: column; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 8mm; border-bottom: 0.5pt solid var(--ink-300); }
+  .head .brand { display: flex; align-items: center; gap: 4mm; }
+  .head .mark { width: 14mm; height: 14mm; }
+  .head .name { font-family: var(--font-display); font-weight: 600; font-size: 17pt; }
+  .head .name span { font-family: var(--font-mono); font-size: 8pt; color: var(--signal-600); letter-spacing: 0.15em; vertical-align: super; margin-left: 1mm; }
+  .head .meta { font-family: var(--font-mono); font-size: 7.5pt; color: var(--ink-500); text-align: right; line-height: 1.7; letter-spacing: 0.05em; }
+  .content { flex: 1; padding-top: 14mm; font-size: 10.5pt; line-height: 1.7; color: var(--ink-700); }
+  .content .date { font-family: var(--font-mono); font-size: 8.5pt; color: var(--ink-500); margin-bottom: 8mm; }
+  .content p { margin-bottom: 5mm; max-width: 150mm; }
+  .sig { margin-top: 16mm; }
+  .sig .name { font-weight: 600; }
+  .sig .role { font-family: var(--font-mono); font-size: 8pt; color: var(--ink-500); }
+  .foot { position: absolute; bottom: 12mm; left: 20mm; right: 20mm; display: flex; justify-content: space-between; border-top: 0.4pt solid var(--ink-300); padding-top: 4mm; font-family: var(--font-mono); font-size: 7pt; color: var(--ink-400); letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="head">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 64 64" aria-label="VeritasID">
+        <circle cx="32" cy="30" r="24" fill="#0B0F17"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#0E8A5F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#0E8A5F"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#F7F5F0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="name">Veritas<span>ID</span></div>
+    </div>
+    <div class="meta">hello@veritasid.dev<br>veritasid.dev<br>Cryptographic identity infrastructure</div>
+  </div>
+
+  <div class="content">
+    <p class="date">[DATE]</p>
+    <p>[Recipient name]<br>[Title, Organization]<br>[Address]</p>
+    <p>Dear [Name],</p>
+    <p>[Body copy. VeritasID verifies the origin of media, voice, and AI agents through C2PA provenance and multi-modal scoring — one API call, one structured verdict.]</p>
+    <p>[Second paragraph. State the ask, the evidence, and the deadline plainly.]</p>
+    <p>Happy to walk through the threat model or a live verification on a call at your convenience.</p>
+    <div class="sig">
+      <div class="name">[Sender name]</div>
+      <div class="role">[Title] · VeritasID</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>VERITASID — PROVE WHAT'S REAL</span>
+    <span>PAGE 1 / 1</span>
+  </div>
+</section>
+</body>
+</html>

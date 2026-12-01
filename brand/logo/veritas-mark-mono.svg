@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="VeritasID mark">
+  <circle cx="32" cy="30" r="24" fill="#0B0F17"/>
+  <path d="M20 21 L32 39 L44 21" fill="none" stroke="#F7F5F0" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="47" r="10" fill="#F7F5F0"/>
+  <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#0B0F17" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

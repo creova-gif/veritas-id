@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VeritasID — Brand Guidelines v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #888; }
+  body { font-family: var(--font-sans); color: var(--ink-900); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page {
+    width: 210mm; height: 297mm; page-break-after: always;
+    position: relative; overflow: hidden;
+    background: var(--paper-100);
+    display: flex; flex-direction: column;
+  }
+  .page:last-child { page-break-after: auto; }
+  .pad { padding: 18mm 16mm; flex: 1; display: flex; flex-direction: column; }
+  .folio { position: absolute; bottom: 10mm; left: 16mm; right: 16mm;
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 7.5pt; color: var(--ink-500); letter-spacing: 0.08em; }
+  .folio .right { color: var(--ink-400); }
+
+  .cover { background: var(--ink-900); color: var(--paper-100); justify-content: space-between; }
+  .cover .pad { padding: 22mm 18mm; }
+  .cover .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .cover .eyebrow { font-family: var(--font-mono); font-size: 8pt; letter-spacing: 0.18em; text-transform: uppercase; color: var(--signal-400); }
+  .cover .ver { font-family: var(--font-mono); font-size: 8pt; color: var(--ink-400); }
+  .cover .mark { width: 46mm; height: 46mm; margin: 14mm 0 10mm; }
+  .cover h1 { font-family: var(--font-display); font-weight: 600; font-size: 44pt; line-height: 1.02; color: var(--paper-100); margin-bottom: 6mm; }
+  .cover .sub { font-size: 12pt; color: var(--ink-300); max-width: 130mm; line-height: 1.55; }
+  .cover .bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+  .cover .tag { font-family: var(--font-mono); font-size: 9pt; letter-spacing: 0.14em; color: var(--signal-400); text-transform: uppercase; }
+  .cover .date { font-family: var(--font-mono); font-size: 8pt; color: var(--ink-400); }
+
+  h2.pt { font-family: var(--font-display); font-weight: 600; font-size: 26pt; line-height: 1.1; margin-bottom: 3mm; }
+  .kicker { font-family: var(--font-mono); font-size: 8pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal-600); margin-bottom: 4mm; display: block; }
+  .lede { font-size: 11.5pt; color: var(--ink-600); max-width: 150mm; line-height: 1.6; margin-bottom: 8mm; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; flex: 1; }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+  .card { border: 0.4pt solid var(--ink-200); border-radius: 3mm; padding: 5mm; background: var(--paper-50); }
+  .card h3 { font-family: var(--font-display); font-size: 12pt; margin-bottom: 2mm; }
+  .card p, .card li { font-size: 9pt; color: var(--ink-600); line-height: 1.5; }
+  .card ul { padding-left: 4mm; }
+  .card li { margin-bottom: 1.5mm; }
+  .mono { font-family: var(--font-mono); }
+  .do { color: var(--signal-600); font-weight: 700; }
+  .dont { color: var(--alert-600); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th { font-family: var(--font-mono); font-size: 7.5pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-500); text-align: left; padding: 2mm 3mm; border-bottom: 0.6pt solid var(--ink-900); }
+  td { padding: 2.4mm 3mm; border-bottom: 0.3pt solid var(--ink-200); color: var(--ink-600); vertical-align: top; line-height: 1.45; }
+  td:first-child { font-family: var(--font-mono); font-size: 8.5pt; color: var(--ink-900); white-space: nowrap; }
+
+  /* color swatches */
+  .swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .swatch { border-radius: 2.5mm; overflow: hidden; border: 0.3pt solid var(--ink-200); }
+  .swatch .chipc { height: 26mm; }
+  .swatch .meta { padding: 3mm; background: var(--paper-50); }
+  .swatch .name { font-weight: 600; font-size: 8.5pt; display: block; }
+  .swatch .hex { font-family: var(--font-mono); font-size: 7.5pt; color: var(--ink-500); display: block; margin-top: 0.5mm; }
+  .swatch .use { font-size: 7.5pt; color: var(--ink-500); display: block; margin-top: 1.5mm; line-height: 1.4; }
+
+  /* type specimen */
+  .spec-display { font-family: var(--font-display); font-weight: 600; font-size: 34pt; line-height: 1.05; }
+  .spec-sans { font-family: var(--font-sans); font-size: 12pt; }
+  .spec-mono { font-family: var(--font-mono); font-size: 10pt; }
+  .type-row { padding: 5mm 0; border-bottom: 0.3pt solid var(--ink-200); display: grid; grid-template-columns: 34mm 1fr; gap: 4mm; align-items: baseline; }
+  .type-row .label { font-family: var(--font-mono); font-size: 7.5pt; color: var(--ink-500); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .voice-quote { border-left: 1mm solid var(--signal-500); padding: 2mm 0 2mm 5mm; margin-bottom: 5mm; }
+  .voice-quote p { font-family: var(--font-display); font-size: 12pt; font-style: italic; color: var(--ink-700); }
+  .voice-quote .who { font-family: var(--font-mono); font-size: 7.5pt; color: var(--ink-500); display: block; margin-top: 1.5mm; }
+
+  .dark-band { background: var(--ink-900); color: var(--paper-100); border-radius: 3mm; padding: 6mm; }
+  .dark-band h3 { color: var(--paper-100); }
+  .dark-band p { color: var(--ink-300); font-size: 9pt; }
+
+  .logo-row { display: flex; gap: 5mm; align-items: center; }
+  .logo-cell { flex: 1; border: 0.3pt solid var(--ink-200); border-radius: 2.5mm; padding: 5mm; display: flex; align-items: center; justify-content: center; min-height: 30mm; }
+  .logo-cell.dark { background: var(--ink-900); }
+  .logo-cell img { max-width: 60mm; max-height: 18mm; }
+
+  .grid-demo { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2mm; height: 60mm; }
+  .grid-demo div { background: rgba(14,138,95,0.15); border: 0.2pt solid var(--signal-500); }
+  .grid-demo .span4 { grid-column: span 4; }
+  .grid-demo .span8 { grid-column: span 8; }
+  .grid-demo .span6 { grid-column: span 6; }
+  .grid-demo .span12 { grid-column: span 12; }
+
+  .rule-list { list-style: none; }
+  .rule-list li { padding: 2.2mm 0; border-bottom: 0.3pt solid var(--ink-200); font-size: 9.5pt; color: var(--ink-600); display: flex; gap: 3mm; }
+  .rule-list li::before { content: "—"; color: var(--signal-600); font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: COVER -->
+<section class="page cover">
+  <div class="pad">
+    <div class="top">
+      <span class="eyebrow">Brand Guidelines</span>
+      <span class="ver">v1.0 · Dec 2026</span>
+    </div>
+    <div>
+      <svg class="mark" viewBox="0 0 64 64" aria-label="VeritasID mark">
+        <circle cx="32" cy="30" r="24" fill="#F7F5F0"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#0B0F17" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#0E8A5F"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#F7F5F0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>VeritasID</h1>
+      <p class="sub">Cryptographic identity, deepfake detection, and the internet trust layer.<br>Brand identity system — print &amp; digital.</p>
+    </div>
+    <div class="bottom">
+      <span class="tag">Prove what's real.</span>
+      <span class="date">Confidential — internal &amp; partner use</span>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 2: POSITIONING -->
+<section class="page">
+  <div class="pad">
+    <span class="kicker">01 — Positioning</span>
+    <h2 class="pt">Institutional. Precise. Calm under pressure.</h2>
+    <p class="lede">VeritasID proves whether media, voice, and agent requests originate from a verified human or an authorized AI agent. The identity is a trust mark — not a startup flourish.</p>
+    <div class="cols">
+      <div class="card">
+        <h3>Category</h3>
+        <p>Cryptographic identity &amp; internet trust infrastructure. B2B developer platforms, video/podcast SaaS, fintech KYC, newsrooms.</p>
+      </div>
+      <div class="card">
+        <h3>Personality</h3>
+        <ul>
+          <li><strong>Exact</strong> — verdicts, not adjectives</li>
+          <li><strong>Forensic</strong> — evidence over opinion</li>
+          <li><strong>Unhurried</strong> — calm when stakes are high</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tagline</h3>
+        <p style="font-family:var(--font-display);font-size:14pt;">"Prove what's real."</p>
+        <p style="margin-top:2mm;">One-liner: <em>VeritasID verifies the origin of media, voice, and agents — cryptographic provenance plus multi-modal deepfake scoring behind one API.</em></p>
+      </div>
+      <div class="card">
+        <h3>Voice in one line</h3>
+        <p>"A forensic examiner who happens to ship an API." Verdicts first, qualifiers second. Never "revolutionary", "seamless", or "AI-powered".</p>
+      </div>
+    </div>
+    <div class="folio"><span>VERITASID — BRAND GUIDELINES</span><span class="right">02</span></div>
+  </div>
+</section>
+
+<!-- PAGE 3: LOGO -->
+<section class="page">
+  <div class="pad">
+    <span class="kicker">02 — Logo</span>
+    <h2 class="pt">The verified V</h2>
+    <p class="lede">A seal containing a V whose right arm resolves into a checkmark, finished with a signal badge. The mark is a promise: provenance checked, origin confirmed.</p>
+    <div class="logo-row" style="margin-bottom:8mm;">
+      <div class="logo-cell"><img src="../logo/veritas-mark.svg" alt="Mark"></div>
+      <div class="logo-cell"><img src="../logo/veritas-primary.svg" alt="Primary lockup"></div>
+      <div class="logo-cell"><img src="../logo/veritas-stacked.svg" alt="Stacked lockup" style="max-height:30mm;"></div>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <h3>Clear space</h3>
+        <p>Clear space equals the height of the V stroke on all sides. Nothing — text, images, page edges — enters this zone.</p>
+      </div>
+      <div class="card">
+        <h3>Minimum size</h3>
+        <p>Digital: mark 24px, lockup 120px wide.<br>Print: mark 10mm, lockup 30mm wide.</p>
+      </div>
+    </div>
+    <div class="folio"><span>VERITASID — BRAND GUIDELINES</span><span class="right">03</span></div>
+  </div>
+</section>
+
+<!-- PAGE 4: LOGO DON'TS -->
+<section class="page">
+  <div class="pad">
+    <span class="kicker">02 — Logo</span>
+    <h2 class="pt">Approved variants</h2>
+    <p class="lede">One mark, four surfaces. If none of these fit, the layout is wrong — not the logo.</p>
+    <div class="logo-row" style="margin-bottom:6mm;">
+      <div class="logo-cell"><img src="../logo/veritas-mark.svg" alt="Full color"></div>
+      <div class="logo-cell"><img src="../logo/veritas-mark-mono.svg" alt="Mono"></div>
+      <div class="logo-cell dark"><img src="../logo/veritas-mark-reverse.svg" alt="Reverse"></div>
+      <div class="logo-cell"><img src="../logo/favicon.svg" alt="Icon" style="border-radius:20%;"></div>
+    </div>
+    <table>
+      <thead><tr><th style="width:24mm;">Don't</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dont">×</span> Recolor</td><td>Ink seal, signal glyph/badge, paper check. No other palette combinations.</td></tr>
+        <tr><td><span class="dont">×</span> Effects</td><td>No gradients, shadows, outlines, rotations, or strokes added to the mark.</td></tr>
+        <tr><td><span class="dont">×</span> Stretch</td><td>Never scale non-uniformly or crop the badge.</td></tr>
+        <tr><td><span class="dont">×</span> Re-set type</td><td>Wordmark is Fraunces 600 + Plex Mono "ID". Never substitute fonts.</td></tr>
+        <tr><td><span class="dont">×</span> Busy grounds</td><td>On imagery, use a paper plate or the reverse variant.</td></tr>
+      </tbody>
+    </table>
+    <div class="folio"><span>VERITASID — BRAND GUIDELINES</span><span class="right">04</span></div>
+  </div>
+</section>
+
+<!-- PAGE 5: COLOR -->
+<section class="page">
+  <div class="pad">
+    <span class="kicker">03 — Color</span>
+    <h2 class="pt">Ink, paper, signal.</h2>
+    <p class="lede">A restrained triad: deep ink for authority, warm paper for calm, signal green reserved for verified truth. Alert and caution exist only for verdicts.</p>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="chipc" style="background:#0B0F17;"></div><div class="meta"><span class="name">Ink 900</span><span class="hex">#0B0F17</span><span class="use">Primary text, seals, dark surfaces</span></div></div>
+      <div class="swatch"><div class="chipc" style="background:#F7F5F0;border-bottom:0.3pt solid #E3DED1;"></div><div class="meta"><span class="name">Paper 100</span><span class="hex">#F7F5F0</span><span class="use">Page background, inverse text</span></div></div>
+      <div class="swatch"><div class="chipc" style="background:#0E8A5F;"></div><div class="meta"><span class="name">Signal 500</span><span class="hex">#0E8A5F</span><span class="use">Verified, primary accent</span></div></div>
+      <div class="swatch"><div class="chipc" style="background:#B97F0E;"></div><div class="meta"><span class="name">Caution 500</span><span class="hex">#B97F0E</span><span class="use">Review, partial trust</span></div></div>
+      <div class="swatch"><div class="chipc" style="background:#B3261E;"></div><div class="meta"><span class="name">Alert 600</span><span class="hex">#B3261E</span><span class="use">Invalid, tampered, errors</span></div></div>
+      <div class="swatch"><div class="chipc" style="background:#5B6B82;"></div><div class="meta"><span class="name">Ink 500</span><span class="hex">#5B6B82</span><span class="use">Secondary text</span></div></div>
+      <div class="swatch"><div class="chipc" style="background:#EFECE3;"></div><div class="meta"><span class="name">Paper 200</span><span class="hex">#EFECE3</span><span class="use">Alternate section ground</span></div></div>
+      <div class="swatch"><div class="chipc" style="background:#EFF9F4;"></div><div class="meta"><span class="name">Signal 50</span><span class="hex">#EFF9F4</span><span class="use">Tinted valid-state fills</span></div></div>
+    </div>
+    <div class="card" style="margin-top:7mm;">
+      <h3>Verdict semantics — never repurpose</h3>
+      <p><span class="mono" style="color:var(--signal-600);">valid</span> → signal ·
+      <span class="mono" style="color:var(--alert-600);">invalid_signature</span> / <span class="mono" style="color:var(--alert-600);">untrusted_signer</span> → alert ·
+      <span class="mono">no_manifest</span> / <span class="mono">unsupported_format</span> / <span class="mono">parse_error</span> → neutral ink ·
+      trust_score bands → signal (high) / caution (review) / alert (low).</p>
+    </div>
+    <div class="folio"><span>VERITASID — BRAND GUIDELINES</span><span class="right">05</span></div>
+  </div>
+</section>
+
+<!-- PAGE 6: TYPOGRAPHY -->
+<section class="page">
+  <div class="pad">
+    <span class="kicker">04 — Typography</span>
+    <h2 class="pt">Fraunces speaks. Plex Mono testifies.</h2>
+    <p class="lede">A literary serif for headlines — authority without coldness. A workhorse sans for interface. A mono for everything that must be exact: code, verdicts, hashes, labels.</p>
+    <div class="type-row"><span class="label">Display · Fraunces 600</span><span class="spec-display">Prove what's real.</span></div>
+    <div class="type-row"><span class="label">Headline · Fraunces 600</span><span style="font-family:var(--font-display);font-weight:600;font-size:20pt;">One verdict. Every claim of origin.</span></div>
+    <div class="type-row"><span class="label">Body · Inter 400</span><span class="spec-sans">VeritasID verifies the origin of media, voice, and AI agents through cryptographic provenance and calibrated scoring — evidence your code can branch on.</span></div>
+    <div class="type-row"><span class="label">Mono · Plex Mono 400</span><span class="spec-mono">POST /v1/verify · verdict: invalid_signature · trust_score: null · p95 &lt; 150ms</span></div>
+    <div class="cols" style="margin-top:8mm;">
+      <div class="card"><h3>Rules</h3><ul>
+        <li>Headlines: sentence case, tight leading</li>
+        <li>Eyebrows/labels: mono, uppercase, 0.12em tracking</li>
+        <li>Body: max measure ~65ch</li>
+        <li>Numbers, verdicts, endpoints: always mono</li>
+      </ul></div>
+      <div class="card"><h3>Weights</h3><ul>
+        <li>Fraunces 400 / 600 only</li>
+        <li>Inter 400 / 500 / 600 / 700</li>
+        <li>Plex Mono 400 / 500</li>
+        <li>No italics except Fraunces pull quotes</li>
+      </ul></div>
+    </div>
+    <div class="folio"><span>VERITASID — BRAND GUIDELINES</span><span class="right">06</span></div>
+  </div>
+</section>
+
+<!-- PAGE 7: VOICE -->
+<section class="page">
+  <div class="pad">
+    <span class="kicker">05 — Voice &amp; tone</span>
+    <h2 class="pt">A forensic examiner who ships an API.</h2>
+    <p class="lede">Verdicts before adjectives. Precision is the personality. Honest about limits — trust is built by stating boundaries.</p>
+    <div class="voice-quote"><p>"Cryptographic proof, not a guess."</p><span class="who">— hero / campaign line</span></div>
+    <div class="voice-quote"><p>"Returns a provenance verdict in one call."</p><span class="who">— product description</span></div>
+    <div class="voice-quote"><p>"Invalid signature. Manifest signer not trusted. Treat as tampered."</p><span class="who">— error state</span></div>
+    <table style="margin-top:4mm;">
+      <thead><tr><th style="width:38mm;">Say</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>C2PA manifest verified in 142ms</td><td>Blazing-fast verification</td></tr>
+        <tr><td>Built for pipelines that can't afford false positives</td><td>Perfect for everyone</td></tr>
+        <tr><td>Open-core: MIT SDK, hosted API</td><td>Enterprise-grade, best-in-class</td></tr>
+        <tr><td>trust_score reserved — eval gate pending</td><td>AI-powered deepfake detection</td></tr>
+      </tbody>
+    </table>
+    <div class="dark-band" style="margin-top:8mm;">
+      <h3>Microcopy rules</h3>
+      <p>Errors name the constraint and the fix. Empty states teach. Buttons are verbs with objects — "Verify asset", not "Submit". Never "Oops", never exclamation marks in errors, never emoji.</p>
+    </div>
+    <div class="folio"><span>VERITASID — BRAND GUIDELINES</span><span class="right">07</span></div>
+  </div>
+</section>
+
+<!-- PAGE 8: LAYOUT + CLOSE -->
+<section class="page">
+  <div class="pad">
+    <span class="kicker">06 — Layout &amp; imagery</span>
+    <h2 class="pt">Grids, rules, and evidence.</h2>
+    <p class="lede">A 12-column grid on a 4pt spacing scale. Borders over shadows. Documentation-grade clarity.</p>
+    <div class="grid-demo" style="margin-bottom:8mm;">
+      <div class="span4"></div><div class="span8"></div>
+      <div class="span6"></div><div class="span6"></div>
+      <div class="span12"></div>
+    </div>
+    <div class="cols">
+      <div class="card"><h3>Layout tokens</h3><ul>
+        <li>Content max: 72rem · gutters clamp(1–2rem)</li>
+        <li>Spacing: 4pt scale (4 → 96px)</li>
+        <li>Radius: 4 / 8 / 14px, full for pills</li>
+        <li>Section rhythm: 96px desktop</li>
+      </ul></div>
+      <div class="card"><h3>Imagery</h3><ul>
+        <li>Desaturated, high-contrast documentary stills</li>
+        <li>No stock "hacker" neon</li>
+        <li>Prefer texture, documents, seals, instruments</li>
+        <li>Icons: 1.5px stroke, ink or signal only</li>
+      </ul></div>
+    </div>
+    <div class="dark-band" style="margin-top:auto;">
+      <h3>Accessibility — WCAG 2.2 AA minimum</h3>
+      <p>Ink on paper ≈ 15:1 contrast. Verdict colors always paired with text labels. 2px signal focus ring. Full <code style="background:rgba(247,245,240,0.12);">prefers-reduced-motion</code> support.</p>
+    </div>
+    <div class="folio"><span>VERITASID — BRAND GUIDELINES · v1.0</span><span class="right">08</span></div>
+  </div>
+</section>
+
+</body>
+</html>

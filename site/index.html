@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeritasID — Prove what's real. Cryptographic identity & deepfake detection API</title>
+<meta name="description" content="VeritasID verifies the origin of media, voice, and AI agents via C2PA provenance, WebAuthn, and multi-modal deepfake scoring. One API: POST /v1/verify.">
+<meta property="og:title" content="VeritasID — Prove what's real.">
+<meta property="og:description" content="Cryptographic provenance and deepfake detection behind one verification API.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "VeritasID",
+  "description": "Cryptographic identity, deepfake detection, and internet trust layer.",
+  "knowsAbout": ["C2PA", "WebAuthn", "deepfake detection", "content provenance"]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="VeritasID home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="30" r="24" fill="#0B0F17"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#0E8A5F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#0E8A5F"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#F7F5F0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-word">Veritas<span class="brand-id">ID</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="#product">Product</a>
+      <a href="#how">How it works</a>
+      <a href="#api">API</a>
+      <a href="#verdicts">Verdicts</a>
+      <a href="#security">Security</a>
+      <a class="nav-cta" href="#demo">Try the demo</a>
+    </nav>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Cryptographic identity &amp; deepfake detection</p>
+        <h1>Prove what's real.</h1>
+        <p class="hero-sub">
+          VeritasID verifies the origin of media, voice, and AI agents —
+          C2PA provenance, WebAuthn identity, and multi-modal deepfake scoring
+          behind a single API call.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#demo">Verify an asset</a>
+          <a class="btn btn-ghost" href="#api">Read the API docs</a>
+        </div>
+        <ul class="hero-specs" aria-label="Key specifications">
+          <li><strong>p95 &lt; 150ms</strong><span>C2PA verify</span></li>
+          <li><strong>MIT SDK</strong><span>open-core</span></li>
+          <li><strong>JPEG / PNG</strong><span>25MB cap</span></li>
+        </ul>
+      </div>
+
+      <!-- Live verdict console -->
+      <div class="console" id="demo" aria-label="Interactive verification demo">
+        <div class="console-bar">
+          <span class="console-dot"></span>
+          <span class="console-dot"></span>
+          <span class="console-dot"></span>
+          <span class="console-title">POST /v1/verify</span>
+        </div>
+        <div class="console-body">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button"
+               aria-label="Upload a JPEG or PNG to verify">
+            <p class="dropzone-text">Drop a JPEG or PNG here</p>
+            <p class="dropzone-hint">or <label class="dropzone-link" for="file-input">choose a file</label> · 25MB max</p>
+            <input type="file" id="file-input" accept="image/jpeg,image/png" hidden>
+          </div>
+          <div class="sample-row" role="group" aria-label="Sample assets">
+            <span class="sample-label">Samples:</span>
+            <button class="sample-btn" data-sample="signed">signed.jpg</button>
+            <button class="sample-btn" data-sample="tampered">tampered.jpg</button>
+            <button class="sample-btn" data-sample="plain">unsigned.png</button>
+          </div>
+          <div class="verdict-out" id="verdict-out" aria-live="polite">
+            <p class="verdict-empty">Awaiting input — the verdict appears here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRODUCT ============ -->
+  <section class="section" id="product">
+    <div class="section-inner">
+      <p class="eyebrow">The product</p>
+      <h2 class="section-title">One verdict. Every claim of origin.</h2>
+      <p class="section-lede">
+        Generative media has made "is this real?" unanswerable by looking.
+        VeritasID answers it with evidence: cryptographic provenance where it
+        exists, calibrated scoring where it doesn't — and an honest "unknown"
+        when neither applies.
+      </p>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <h3>C2PA provenance</h3>
+          <p>Verify Content Credentials manifests on JPEG and PNG assets.
+          Manifest signatures checked against your trust anchor set — not a
+          global default you didn't choose.</p>
+          <code>manifest_summary</code>
+        </article>
+        <article class="feature-card">
+          <h3>Deepfake scoring <span class="badge-wip">Wave 2</span></h3>
+          <p>Multi-modal detectors behind the <code>trust_score</code> field —
+          gated on a ≥0.96 ROC-AUC eval bar before it ships. Reserved today,
+          honest by design.</p>
+          <code>trust_score: null</code>
+        </article>
+        <article class="feature-card">
+          <h3>Agent identity</h3>
+          <p>WebAuthn-bound agent credentials so automated requests prove which
+          agent — and which human — authorized them.</p>
+          <code>WebAuthn · planned</code>
+        </article>
+        <article class="feature-card">
+          <h3>Built for pipelines</h3>
+          <p>FastAPI service, 60 req/min per IP, structured verdicts your code
+          can branch on. MIT-licensed SDK; hosted <code>/v1/verify</code> when
+          you don't want to run it.</p>
+          <code>open-core</code>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="section section-alt" id="how">
+    <div class="section-inner">
+      <p class="eyebrow">How it works</p>
+      <h2 class="section-title">Capture, sign, verify.</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-num">01</span>
+          <h3>Capture</h3>
+          <p>Content is signed at creation with a C2PA manifest — binding the
+          asset to its origin, edits, and signing credential.</p>
+        </li>
+        <li>
+          <span class="step-num">02</span>
+          <h3>Verify</h3>
+          <p><code>POST /v1/verify</code> receives the file, parses the manifest,
+          and checks the signature against your configured trust anchors.</p>
+        </li>
+        <li>
+          <span class="step-num">03</span>
+          <h3>Verdict</h3>
+          <p>A structured JSON verdict — provenance status today, calibrated
+          <code>trust_score</code> when the eval gate clears.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ API ============ -->
+  <section class="section" id="api">
+    <div class="section-inner">
+      <p class="eyebrow">API</p>
+      <h2 class="section-title">One endpoint. One JSON answer.</h2>
+      <div class="api-grid">
+        <div class="code-panel">
+          <div class="code-bar">
+            <span>request</span>
+            <button class="copy-btn" data-copy="curl-code">Copy</button>
+          </div>
+          <pre><code id="curl-code">curl -X POST https://api.veritasid.dev/v1/verify \
+  -F "file=@asset.jpg"</code></pre>
+        </div>
+        <div class="code-panel">
+          <div class="code-bar">
+            <span>response · 200</span>
+            <button class="copy-btn" data-copy="json-code">Copy</button>
+          </div>
+          <pre><code id="json-code">{
+  "verdict": "valid",
+  "manifest_summary": {
+    "title": "Product launch still",
+    "signature_info": { "issuer": "…" }
+  },
+  "reason": null,
+  "trust_score": null
+}</code></pre>
+        </div>
+      </div>
+      <table class="endpoint-table">
+        <caption class="visually-hidden">API endpoints</caption>
+        <thead>
+          <tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>POST</code></td><td><code>/v1/verify</code></td><td>Verify a JPEG/PNG asset; returns provenance verdict</td></tr>
+          <tr><td><code>GET</code></td><td><code>/health</code></td><td>Liveness probe</td></tr>
+        </tbody>
+      </table>
+      <p class="section-note">
+        Rate limit: 60 requests/minute per IP. Multi-replica deployments use
+        Redis-backed counters. Local dev:
+        <code>uvicorn api.main:app --port 8000</code>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ VERDICTS ============ -->
+  <section class="section section-dark" id="verdicts">
+    <div class="section-inner">
+      <p class="eyebrow eyebrow-light">Verdicts</p>
+      <h2 class="section-title">Every answer is a decision your code can use.</h2>
+      <div class="verdict-table-wrap">
+        <table class="verdict-table">
+          <caption class="visually-hidden">Verification verdicts and their meanings</caption>
+          <thead>
+            <tr><th scope="col">Verdict</th><th scope="col">Meaning</th><th scope="col">Signal</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>valid</code></td>
+              <td>Manifest present and signature verifies against your trust anchors.</td>
+              <td><span class="chip chip-valid">signal</span></td>
+            </tr>
+            <tr>
+              <td><code>invalid_signature</code></td>
+              <td>Manifest found, but the signature does not match. Treat as tampered.</td>
+              <td><span class="chip chip-invalid">alert</span></td>
+            </tr>
+            <tr>
+              <td><code>untrusted_signer</code></td>
+              <td>Signature is valid, but the signer is not in your trust anchor set.</td>
+              <td><span class="chip chip-invalid">alert</span></td>
+            </tr>
+            <tr>
+              <td><code>no_manifest</code></td>
+              <td>No C2PA manifest present. Provenance unknown — not necessarily false.</td>
+              <td><span class="chip chip-neutral">neutral</span></td>
+            </tr>
+            <tr>
+              <td><code>unsupported_format</code></td>
+              <td>Input is not JPEG or PNG.</td>
+              <td><span class="chip chip-neutral">neutral</span></td>
+            </tr>
+            <tr>
+              <td><code>parse_error</code></td>
+              <td>The manifest could not be parsed.</td>
+              <td><span class="chip chip-neutral">neutral</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section-note section-note-light">
+        <code>trust_score</code> is reserved for Wave 2 ML scoring, gated on a
+        ≥0.96 ROC-AUC evaluation. It returns <code>null</code> today — an honest
+        field beats a confident guess.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ SECURITY ============ -->
+  <section class="section" id="security">
+    <div class="section-inner security-grid">
+      <div>
+        <p class="eyebrow">Security &amp; trust</p>
+        <h2 class="section-title">Verification you can audit.</h2>
+        <p>
+          Trust anchors are yours, not ours. Signature verification runs against
+          the CA set you configure via
+          <code>VERITAS_TRUST_ANCHORS_PATH</code> — a compromised default store
+          can't silently validate an attacker's manifest.
+        </p>
+        <p>
+          The threat model — replay, manifest stripping, anchor confusion,
+          resource exhaustion — is documented and reviewed before each wave.
+        </p>
+        <a class="btn btn-ghost" href="../docs/THREAT_MODEL.md">Read the threat model</a>
+      </div>
+      <ul class="security-list">
+        <li><strong>25MB upload cap</strong><span>per-request size enforcement</span></li>
+        <li><strong>60 req/min/IP</strong><span>token-bucket rate limiting</span></li>
+        <li><strong>Redis counters</strong><span>consistent limits across replicas</span></li>
+        <li><strong>Structured errors</strong><span>no stack traces, no internals leaked</span></li>
+        <li><strong>Deterministic tests</strong><span>every verdict path is unit-tested</span></li>
+        <li><strong>Signed fixtures</strong><span>demo assets generated with throwaway keys</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ PRICING (indicative) ============ -->
+  <section class="section section-alt" id="pricing">
+    <div class="section-inner">
+      <p class="eyebrow">Pricing</p>
+      <h2 class="section-title">Simple tiers. Honest numbers.</h2>
+      <p class="section-lede">
+        Indicative pricing pending the Wave-2 cost model — the figures below are
+        hypotheses, not commitments.
+      </p>
+      <div class="price-grid">
+        <article class="price-card">
+          <h3>Developer</h3>
+          <p class="price"><span class="price-amount">Free</span></p>
+          <ul>
+            <li>MIT-licensed SDK, self-hosted</li>
+            <li>Community support</li>
+            <li>Provenance verification only</li>
+          </ul>
+          <a class="btn btn-ghost" href="#">Get started</a>
+        </article>
+        <article class="price-card price-card-featured">
+          <h3>Team</h3>
+          <p class="price"><span class="price-amount">$199</span><span class="price-per">/mo</span></p>
+          <ul>
+            <li>Hosted <code>/v1/verify</code>, 100k checks/mo</li>
+            <li>Custom trust anchors &amp; teams</li>
+            <li>Priority support</li>
+          </ul>
+          <a class="btn btn-primary" href="#">Contact us</a>
+        </article>
+        <article class="price-card">
+          <h3>Enterprise</h3>
+          <p class="price"><span class="price-amount">Custom</span></p>
+          <ul>
+            <li>On-prem or VPC deployment</li>
+            <li>WebAuthn agent identity</li>
+            <li>trust_score access post-eval-gate</li>
+          </ul>
+          <a class="btn btn-ghost" href="#">Talk to us</a>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <svg class="brand-mark brand-mark-sm" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="30" r="24" fill="#F7F5F0"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#0B0F17" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#0E8A5F"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#F7F5F0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p>VeritasID — cryptographic identity for the open web.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#product">Product</a>
+      <a href="#api">API</a>
+      <a href="#verdicts">Verdicts</a>
+      <a href="../docs/THREAT_MODEL.md">Threat model</a>
+      <a href="../brand/guidelines/brand-guidelines.md">Brand</a>
+    </nav>
+    <p class="footer-legal">© <span id="year">2026</span> VeritasID. MIT SDK · Open-core.</p>
+  </div>
+</footer>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>
