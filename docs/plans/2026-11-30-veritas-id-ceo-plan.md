@@ -863,7 +863,7 @@ Reality rows (tier 1):
 - [ ] **T16 (P1)** — src/veritas_id/scoring.py — get_scorer() hard check:
   refuse non-Null scorer without fresh PASS artifact (per D19);
   document combined-score contract pointer to ADR-002 (D20).
-- [ ] **T17 (P1)** — docs/adr/0002 — trust_score semantics: combined
+- [x] **T17 (P1)** — docs/adr/0002 — trust_score semantics: combined
   provenance+authenticity formula, per-verdict scoring policy, OOD
   metric/threshold, serving/re-baseline note (D17/D18/D20). BLOCKS
   detector implementation.
