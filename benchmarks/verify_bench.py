@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from veritas_id.verify import verify_manifest  # noqa: E402
+from veritas_id.verify import verify_manifest
 
 FIXTURE = ROOT / "tests" / "fixtures" / "signed.jpg"
 P95_BUDGET_MS = 150.0

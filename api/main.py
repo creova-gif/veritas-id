@@ -25,6 +25,12 @@ def create_app() -> FastAPI:
         # stays fast and does not pay the native library cold-start cost.
         return {"status": "ok"}
 
+    @app.get("/metrics")
+    async def metrics() -> dict[str, object]:
+        from api.routes.verify import _VERDICT_COUNTS, METRICS
+
+        return {**METRICS, "verify_by_verdict": dict(_VERDICT_COUNTS)}
+
     return app
 
 

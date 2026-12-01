@@ -18,6 +18,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
 
 from api.middleware import build_limiter
 from api.models import _MAGIC, MAX_UPLOAD_BYTES, VerifyResponse
+from veritas_id.verdicts import Verdict
 from veritas_id.verify import verify_manifest
 
 logger = logging.getLogger("veritas_id.verify")
@@ -25,6 +26,14 @@ logger = logging.getLogger("veritas_id.verify")
 router = APIRouter()
 limiter = build_limiter()
 RATE_LIMIT = os.environ.get("VERITAS_RATE_LIMIT", "60/minute")
+
+# Minimal in-process metrics (Wave-1 floor; Prometheus export is Wave-2).
+METRICS: dict[str, float] = {
+    "verify_total": 0.0,
+    "verify_errors_total": 0.0,
+    "verify_latency_ms_sum": 0.0,
+}
+_VERDICT_COUNTS: dict[str, float] = {}
 
 _CHUNK = 1024 * 1024
 
@@ -80,6 +89,11 @@ async def verify(
     start = time.perf_counter()
     result = verify_manifest(data)
     latency_ms = (time.perf_counter() - start) * 1000
+    METRICS["verify_total"] += 1
+    METRICS["verify_latency_ms_sum"] += latency_ms
+    _VERDICT_COUNTS[result.verdict.value] = _VERDICT_COUNTS.get(result.verdict.value, 0) + 1
+    if result.verdict not in (Verdict.VALID, Verdict.NO_MANIFEST):
+        METRICS["verify_errors_total"] += 1
     logger.info(
         "verify verdict=%s reason=%s sha256=%s latency_ms=%.1f bytes=%d",
         result.verdict.value,
