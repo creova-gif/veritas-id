@@ -125,7 +125,7 @@ def _manifest_summary(reader: Any) -> dict[str, Any] | None:
     return {k: data[k] for k in list(data)[:_MAX_MANIFEST_SUMMARY_KEYS]}
 
 
-def verify_manifest(data: bytes) -> VerifyResult:
+def verify_manifest(data: bytes, mime_type: str | None = None) -> VerifyResult:
     """Verify C2PA manifest in ``data`` (in-memory; seekable stream).
 
     Never raises for content problems — returns a VerifyResult verdict.
@@ -159,7 +159,7 @@ def verify_manifest(data: bytes) -> VerifyResult:
     # response keeps trust_score=null meanwhile (D4/TODOS contract).
     from veritas_id.scoring import get_scorer
 
-    trust_score = get_scorer().score(data, "application/octet-stream")
+    trust_score = get_scorer().score(data, mime_type or "application/octet-stream")
     return VerifyResult(
         verdict=verdict,
         manifest_summary=summary,

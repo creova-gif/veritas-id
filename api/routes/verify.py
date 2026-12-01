@@ -87,7 +87,7 @@ async def verify(
             detail="unsupported media type",
         )
     start = time.perf_counter()
-    result = verify_manifest(data)
+    result = verify_manifest(data, mime)
     latency_ms = (time.perf_counter() - start) * 1000
     METRICS["verify_total"] += 1
     METRICS["verify_latency_ms_sum"] += latency_ms

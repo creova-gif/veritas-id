@@ -14,8 +14,11 @@
 
 ## Wave 2: MVP & Eval Gate
 - [x] Write ADR-001 in `docs/adr/` (docs/adr/0001-python-only-wave1.md)
-- [ ] ADR-0002: trust_score semantics + OOD threshold + serving policy (blocks detector work; see plan re-review D17–D20)
-- [ ] Detector stack + dataset acquisition (FF++/ASVspoof manifest) + eval_gate OOD/artifact/--strict (T15/T18)
+- [x] ADR-0002: trust_score semantics + OOD threshold + serving policy (docs/adr/0002-trust-score-semantics.md)
+- [x] Eval gate v2: manifest.jsonl contract, OOD AUC>=0.80/n>=200, --strict, gate-result.json artifact (benchmarks/eval_gate.py)
+- [x] gate_passed() hard check — scorer activation requires fresh PASS artifact (src/veritas_id/scoring.py)
+- [x] Dataset acquisition runbook (docs/EVAL_DATASETS.md)
+- [ ] Detector stack implementation + eval_gate PASS on real FF++/OOD data (the actual remaining Wave-2 work)
 - [ ] Implement core pipeline + deterministic unit/eval tests
 - [ ] Verify CI workflow passes (`ruff`/`mypy` or `cargo clippy`/`test` or `go test -race`)
 

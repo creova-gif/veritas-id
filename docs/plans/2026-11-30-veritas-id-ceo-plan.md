@@ -869,9 +869,9 @@ Reality rows (tier 1):
   detector implementation.
 - [x] **T18 (P2)** — dataset acquisition runbook — FF++/ASVspoof license
   steps, manifest format, hashing, dev subset for local iteration (F-E).
-- [ ] **T19 (P2)** — TASKS.md Wave-2 checklist rewrite to the D4 unit
+- [x] **T19 (P2)** — TASKS.md Wave-2 checklist rewrite to the D4 unit
   (F-G); check off ADR-001.
-- [ ] **T20 (P3)** — verify.py mime_type plumbing (F-F) — pass detected
+- [x] **T20 (P3)** — verify.py mime_type plumbing (F-F) — pass detected
   media type, not octet-stream; align eval_gate per-file mime.
 
 Approval readiness: PASS — all four Wave-2 gate decisions answered;
