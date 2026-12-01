@@ -803,3 +803,92 @@ Spike scope (before T1/T2/T11 build, ~30min each, one session):
 Approval readiness: PASS — all eng-owned PENDs resolved or spike-scoped;
 PEND-02 (hosting) remains user-owned, non-blocking for Wave 1, owns D10
 escalation. Unresolved decisions: 0.
+
+## Eng Re-Review — post-Wave-1 (2026-12-01)
+
+Target: this plan file, re-reviewed after Wave 1 (T1–T14, commits
+d21aa0f..6346b85) and Wave-2 scaffolding (`scoring.py`, `eval_gate.py`)
+landed. Scope of this pass: the remaining unbuilt plan surface — the
+Wave-2 detector unit and Wave-3 launch. Wave-1 implementation verified
+against plan: 25 tests green, ruff/mypy strict clean, bench p95 6.2ms.
+
+Reality rows (tier 1):
+- premise-table: pass — remaining claims are contract-level, receipts cited below.
+- already-done: pass — ADR-0001 exists (docs/adr/0001); TASKS.md Wave-2
+  "Write ADR-001" checkbox stale (F7).
+- surface-check: pass — eval_gate.py env contract verified by execution
+  (SKIP exit 0 with no datasets).
+- binding-decisions: pass — D4/D17–D20 recorded below; no overruled defaults.
+- numbers: pass — 0.96 AUC / 1% FPR / 150ms budgets carried from SPEC:18
+  [re-measure before gate]; OOD threshold TBD at detector design.
+- deferred-asks: pass — TODOS.md items remain deferred with requirements.
+- pr-count: n/a — single local branch, no PR workflow yet (PEND-02).
+
+### Findings
+
+- F-A [HIGH] (9/10) benchmarks/eval_gate.py:122 — OOD slice report-only;
+  `passed = auc >= 0.96 and fpr <= 0.01` cannot fail on OOD collapse.
+  -> D17.
+- F-B [HIGH] (9/10) src/veritas_id/scoring.py:38 — gate advisory only;
+  no recorded PASS artifact binds scorer activation; SKIP exits 0.
+  -> D19.
+- F-C [HIGH] (8/10) src/veritas_id/verify.py:162 — score() sync on event
+  loop, every verdict, 150ms p95 will break; serving shape undecided.
+  -> D18.
+- F-D [MED] (8/10) trust_score semantics undefined (P(authentic)? deepfake?
+  blend?) — detector choice depends on it. -> D20.
+- F-E [MED] (8/10) eval_gate.py:33-43,93-97 — dataset contract implicit
+  (parent-dir name sniffing), no manifest/version/hash, no acquisition
+  runbook (FF++/ASVspoof require license agreements).
+- F-F [LOW] (9/10) verify.py:162 + eval_gate.py:100 — mime_type hardcoded
+  ("application/octet-stream" / "image/jpeg" for all files).
+- F-G [LOW] (8/10) TASKS.md:9-13 — Wave-2 checklist stale (ADR-001 done;
+  items don't reflect D4 unit).
+
+### Decisions (D17–D20, answered 2026-12-01)
+
+| ID | Decision | Answer |
+|----|----------|--------|
+| D17 | OOD slice gate strictness | ADD OOD threshold to pass/fail — gate cannot PASS on in-dist-only detector; exact OOD metric/threshold set at detector design (AUC on OOD slice or bounded mean-score; record in ADR-002) |
+| D18 | trust_score serving shape | SAME endpoint, sync + re-baseline — score stays in /v1/verify; inference must run off the event loop (thread pool); p95 budget re-baselined for the scored path; score only computed where contract requires (define per-verdict policy in ADR-002) |
+| D19 | Gate enforcement | RECORDED ARTIFACT + HARD CHECK — eval_gate.py writes docs/eval/gate-result.json (metrics, dataset manifest hashes, scorer id/version, date, OOD result); get_scorer() returns non-Null scorer ONLY when a fresh PASS artifact exists; CI runs eval_gate with --strict (SKIP = fail) once datasets are configured |
+| D20 | trust_score semantics | COMBINED provenance+authenticity — single trust signal blending C2PA verdict and media-authenticity score; formula + per-verdict policy defined in ADR-002 before detector implementation |
+
+### Implementation tasks (Wave-2 plan amendments)
+
+- [ ] **T15 (P1)** — benchmarks/eval_gate.py — add OOD pass/fail criterion
+  (per D17), --strict mode (SKIP=fail), write docs/eval/gate-result.json
+  artifact (per D19), explicit dataset manifest format replacing
+  parent-dir name sniffing (F-E).
+- [ ] **T16 (P1)** — src/veritas_id/scoring.py — get_scorer() hard check:
+  refuse non-Null scorer without fresh PASS artifact (per D19);
+  document combined-score contract pointer to ADR-002 (D20).
+- [ ] **T17 (P1)** — docs/adr/0002 — trust_score semantics: combined
+  provenance+authenticity formula, per-verdict scoring policy, OOD
+  metric/threshold, serving/re-baseline note (D17/D18/D20). BLOCKS
+  detector implementation.
+- [ ] **T18 (P2)** — dataset acquisition runbook — FF++/ASVspoof license
+  steps, manifest format, hashing, dev subset for local iteration (F-E).
+- [ ] **T19 (P2)** — TASKS.md Wave-2 checklist rewrite to the D4 unit
+  (F-G); check off ADR-001.
+- [ ] **T20 (P3)** — verify.py mime_type plumbing (F-F) — pass detected
+  media type, not octet-stream; align eval_gate per-file mime.
+
+Approval readiness: PASS — all four Wave-2 gate decisions answered;
+PEND-02 (hosting) remains user-owned and still gates Wave-3 launch,
+native-crash isolation, and shared rate-limit storage. Unresolved: 0.
+
+## GSTACK REVIEW REPORT
+
+| Review | Trigger | Why | Runs | Status | Findings |
+|--------|---------|-----|------|--------|----------|
+| CEO Review | `/plan-ceo-review` | Scope & strategy | 1 | CLEAR | 3 cuts + auth posture |
+| Outside Review | native fallback (claude-code OAuth expired) | Independent 2nd opinion | 2 | issues_found→applied | 10 + 16 findings dispositioned |
+| Eng Review | `/plan-eng-review` | Architecture & tests | 2 | ISSUES OPEN→resolved | 4 arch + 14 error + 7 threat + 5 data + 0 quality + test gaps + 4 obs + 1 deploy + 10 future; re-review: 7 findings, 4 decisions |
+| Design Review | — | UI/UX gaps | 0 | — | no UI scope |
+| DX Review | — | Developer experience | 0 | — | not run |
+
+- **OUTSIDE COVERAGE:** native fallback both runs (claude-code CLI auth expired); no clean-review credit claimed for external provider.
+- **VERDICT:** CEO CLEARED; ENG CLEARED for Wave 1 (implemented); Wave-2 detector unit gated on ADR-0002 + T15–T18.
+
+NO UNRESOLVED DECISIONS

@@ -13,7 +13,9 @@
 - [x] Ship demo comparing Signed vs. Tampered/Unverified outputs (demo/demo.py + fixtures; expanded to 10 assets in Wave 2)
 
 ## Wave 2: MVP & Eval Gate
-- [ ] Write ADR-001 in `docs/adr/`
+- [x] Write ADR-001 in `docs/adr/` (docs/adr/0001-python-only-wave1.md)
+- [ ] ADR-0002: trust_score semantics + OOD threshold + serving policy (blocks detector work; see plan re-review D17–D20)
+- [ ] Detector stack + dataset acquisition (FF++/ASVspoof manifest) + eval_gate OOD/artifact/--strict (T15/T18)
 - [ ] Implement core pipeline + deterministic unit/eval tests
 - [ ] Verify CI workflow passes (`ruff`/`mypy` or `cargo clippy`/`test` or `go test -race`)
 

@@ -20,8 +20,14 @@ designed before implementation.
 - **Requirement before building:** eval gate must include an OOD slice —
   in-distribution AUC on FaceForensics++/ASVspoof is a proxy; pure-ML
   detectors degrade to ~68% on unseen generators (D^3, CVPR'25).
-- **Contract:** `/v1/verify` already reserves `trust_score` (null) in the
-  response schema; Wave 2 fills it only after the gate passes.
+- **Contract (amended 2026-12-01, eng re-review D17–D20):**
+  `/v1/verify` already reserves `trust_score` (null). Wave 2 fills it
+  only after the gate passes, and the score is a COMBINED
+  provenance+authenticity signal (formula in ADR-002). Serving stays on
+  `/v1/verify` sync with inference off the event loop; p95 re-baselined.
+  The gate now includes an OOD pass/fail criterion and writes a recorded
+  `docs/eval/gate-result.json` artifact that `get_scorer()` hard-checks —
+  an unevaluated scorer cannot reach callers.
 - **Wave-2 scaffolding landed (2026-12-01):** `src/veritas_id/scoring.py`
   defines the `TrustScorer` protocol + `NullScorer` (the only permitted
   scorer pre-gate; `VERITAS_ML_ENABLED=1` is a no-op until a gated detector
