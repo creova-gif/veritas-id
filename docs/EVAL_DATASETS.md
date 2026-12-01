@@ -77,3 +77,19 @@ The `univfd` scorer needs two weight sources:
 
 `VERITAS_ML_ENABLED=1` activates scoring only when `gate_passed()`
 authorizes the head's exact sha — see ADR-0002 §2.
+
+## Training the head
+
+`benchmarks/train_head.py` fits the linear probe on frozen CLIP features
+from any manifest.jsonl dataset dir (same contract as eval_gate — use the
+FF++ *train* split for training, keep test/OOD splits for the gate):
+
+```bash
+PYTHONPATH=src .venv/bin/python benchmarks/train_head.py \
+    --manifest /path/to/ffpp-train --out /path/to/head.pt
+```
+
+Features are cached to `<out>.features.npz` keyed by manifest sha256, so
+re-runs are fast. Positive logit => manipulated, matching the adapter's
+`P(authentic) = 1 - sigmoid(logit)` convention. The output's sha256[:12]
+becomes `scorer_version` — record it when citing gate results.
