@@ -25,9 +25,57 @@ _SUPPORTED_GATE_VERSIONS = {1}
 
 
 class TrustScorer(Protocol):
-    """Scores media bytes; returns a trust score in [0, 1] or None."""
+    """Authenticity detector: returns P(media is authentic) in [0, 1].
+
+    This is the RAW detector signal — the value eval_gate.py measures.
+    The combined ``trust_score`` (ADR-0002 §1) is computed by
+    ``verify_manifest``, not by the scorer. Detectors may expose
+    ``scorer_id``, ``scorer_version``, ``formula_version`` and ``w_prov``
+    attributes; ``eval_gate.py`` records them in gate-result.json.
+    """
 
     def score(self, data: bytes, mime_type: str) -> float | None: ...
+
+
+# ADR-0002 §1: provenance component per C2PA verdict.
+PROVENANCE_BY_VERDICT: dict[str, float] = {
+    "valid": 1.0,
+    "untrusted_signer": 0.6,
+    "invalid_signature": 0.2,
+    "no_manifest": 0.5,
+    "unsupported_format": 0.5,
+    "parse_error": 0.5,
+}
+
+# ADR-0002 §1: verdicts that fail before the media decodes never invoke
+# the scorer and emit trust_score=null.
+NO_SCORE_VERDICTS = frozenset({"unsupported_format", "parse_error"})
+
+DEFAULT_W_PROV = 0.5
+FORMULA_VERSION = "fv1"
+
+
+def combined_trust_score(
+    authenticity: float | None,
+    verdict: str,
+    w_prov: float = DEFAULT_W_PROV,
+) -> tuple[float | None, dict[str, float | str] | None]:
+    """Blend detector authenticity with the provenance constant.
+
+    Returns ``(trust_score, detail)``; both None when authenticity is
+    None (honest abstention) or the verdict is in NO_SCORE_VERDICTS.
+    """
+    if authenticity is None or verdict in NO_SCORE_VERDICTS:
+        return None, None
+    prov = PROVENANCE_BY_VERDICT.get(verdict, 0.5)
+    score = round(w_prov * prov + (1.0 - w_prov) * authenticity, 4)
+    detail = {
+        "formula_version": FORMULA_VERSION,
+        "w_prov": w_prov,
+        "authenticity": round(authenticity, 4),
+        "provenance": prov,
+    }
+    return score, detail
 
 
 class NullScorer:
@@ -82,5 +130,8 @@ def get_scorer() -> TrustScorer:
     MUST call ``gate_passed(scorer_id=..., scorer_version=...)`` before
     registering a non-Null scorer; this is deliberate: the env flag can
     never silently activate an unevaluated model.
+
+    ``score()`` returns P(authentic) — the raw detector signal measured
+    by the eval gate. Callers combine it via ``combined_trust_score``.
     """
     return NullScorer()

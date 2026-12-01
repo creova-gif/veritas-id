@@ -107,4 +107,5 @@ async def verify(
         manifest_summary=result.manifest_summary,
         reason=result.reason,
         trust_score=result.trust_score,
+        trust_score_detail=result.trust_score_detail,
     )

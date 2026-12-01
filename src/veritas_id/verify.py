@@ -32,6 +32,7 @@ class VerifyResult:
     manifest_summary: dict[str, Any] | None = None
     reason: str | None = None
     trust_score: float | None = None
+    trust_score_detail: dict[str, Any] | None = None
     trust_store_freshness: str = "bundled"
 
 
@@ -155,14 +156,35 @@ def verify_manifest(data: bytes, mime_type: str | None = None) -> VerifyResult:
 
     codes = _failure_codes(results)
     verdict = _map_verdict(state, codes)
-    # Trust score seam (Wave 2): scorer abstains until eval_gate.py passes;
-    # response keeps trust_score=null meanwhile (D4/TODOS contract).
-    from veritas_id.scoring import get_scorer
+    # Trust score seam (Wave 2, ADR-0002): scorer returns P(authentic);
+    # verify_manifest blends it with the provenance constant. Scorer
+    # abstains until eval_gate.py passes; trust_score stays null meanwhile.
+    from veritas_id.scoring import (
+        NO_SCORE_VERDICTS,
+        combined_trust_score,
+        get_scorer,
+    )
 
-    trust_score = get_scorer().score(data, mime_type or "application/octet-stream")
+    trust_score: float | None = None
+    trust_score_detail: dict[str, Any] | None = None
+    if verdict.value not in NO_SCORE_VERDICTS:
+        scorer = get_scorer()
+        authenticity = scorer.score(data, mime_type or "application/octet-stream")
+        w_prov = float(getattr(scorer, "w_prov", 0.5))
+        trust_score, trust_score_detail = combined_trust_score(
+            authenticity, verdict.value, w_prov=w_prov
+        )
+        if trust_score_detail is not None:
+            trust_score_detail["scorer_id"] = getattr(
+                scorer, "scorer_id", type(scorer).__name__
+            )
+            trust_score_detail["scorer_version"] = getattr(
+                scorer, "scorer_version", "unknown"
+            )
     return VerifyResult(
         verdict=verdict,
         manifest_summary=summary,
         reason=None if verdict == Verdict.VALID else (codes[0] if codes else state),
         trust_score=trust_score,
+        trust_score_detail=trust_score_detail,
     )

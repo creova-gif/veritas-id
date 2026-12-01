@@ -4,7 +4,9 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from veritas_id.scoring import gate_passed
+from veritas_id import scoring
+from veritas_id.scoring import combined_trust_score, gate_passed
+from veritas_id.verify import verify_manifest
 
 
 def _artifact(tmp_path: Path, **overrides: object) -> Path:
@@ -67,3 +69,40 @@ def test_null_scorer_always_abstains() -> None:
     from veritas_id.scoring import NullScorer
 
     assert NullScorer().score(b"x", "image/jpeg") is None
+
+
+# --- ADR-0002 combined-score layer ---
+
+
+def test_combined_score_blend() -> None:
+    # w=0.5: valid+auth .8 -> .9 ; no_manifest+auth .8 -> .65
+    s, d = combined_trust_score(0.8, "valid")
+    assert s == 0.9 and d is not None and d["provenance"] == 1.0
+    s2, _ = combined_trust_score(0.8, "no_manifest")
+    assert s2 == 0.65
+
+
+def test_combined_score_abstention_and_no_score_verdicts() -> None:
+    assert combined_trust_score(None, "valid") == (None, None)
+    assert combined_trust_score(0.9, "parse_error") == (None, None)
+    assert combined_trust_score(0.9, "unsupported_format") == (None, None)
+
+
+def test_verify_manifest_uses_combined_score(monkeypatch) -> None:
+    """Per-verdict policy: scorer sees P(authentic); verify blends it."""
+
+    class FakeScorer:
+        scorer_id = "fake"
+        scorer_version = "0"
+        w_prov = 0.5
+
+        def score(self, data: bytes, mime: str) -> float:
+            return 0.8
+
+    monkeypatch.setattr(scoring, "get_scorer", lambda: FakeScorer())
+    fixture = Path("tests/fixtures/signed.jpg").read_bytes()
+    res = verify_manifest(fixture, "image/jpeg")
+    # signed.jpg verifies VALID (dev trust anchors via env in conftest)
+    assert res.trust_score is not None
+    assert res.trust_score_detail is not None
+    assert res.trust_score_detail["authenticity"] == 0.8

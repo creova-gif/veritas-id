@@ -30,6 +30,9 @@ class VerifyResponse(BaseModel):
     # Reserved for Wave-2 ML scoring; typed float|None now so the schema
     # does not change when scoring lands (eng OV-F12 / D8).
     trust_score: float | None = None
+    # ADR-0002 §1: additive audit detail, emitted only when trust_score
+    # is non-null. Optional so pre-Wave-2 clients are unaffected.
+    trust_score_detail: dict[str, Any] | None = None
 
 
 class ErrorResponse(BaseModel):
