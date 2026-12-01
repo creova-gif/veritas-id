@@ -1,0 +1,62 @@
+# Eval Dataset Runbook (T18)
+
+How to acquire, license, manifest, and hash the datasets the Wave-2 eval
+gate (`benchmarks/eval_gate.py`) requires. Contract: ADR-0002 §2.
+
+## Datasets
+
+| Env var | Dataset | License / access |
+|---|---|---|
+| `VERITAS_EVAL_FFPP` | FaceForensics++ | Research license — request access via the official form (faceforensics.com / github.com/ondyari/FaceForensics). Redistribution restricted; do NOT commit media. |
+| `VERITAS_EVAL_ASVSPOOF` | ASVspoof 2019/5 (LA partition) | Free for research via Zenodo (doi:10.5281/zenodo.2520418 for 2019 LA). Audio — only usable if the detector stack scores audio; otherwise skip and rely on FF++ + OOD. |
+| `VERITAS_EVAL_OOD` | Out-of-distribution set | Build from generators NOT in training data — e.g., DFDC sample, DeepfakeBench holdout generators, or commercial-generator outputs. n >= 200 scored files required for the gate. |
+
+## Layout
+
+```
+<dataset-dir>/
+  manifest.jsonl        # one JSON object per line
+  <files...>            # referenced by "path" (relative to manifest dir)
+```
+
+`manifest.jsonl` row:
+
+```json
+{"path": "frames/vid001_f03.jpg", "label": "manipulated", "source": "ffpp_deepfakes", "generator": "Deepfakes"}
+```
+
+- `label`: `"authentic"`/`"real"`/`"bonafide"`/`0` → negative;
+  `"manipulated"`/`"fake"`/`"deepfake"`/`1` → positive.
+- `generator` (optional): records which forgery method produced the
+  sample — needed for per-generator OOD analysis.
+- `mime` (optional): overrides extension-derived MIME.
+- Only `.jpg/.jpeg/.png` files are scored; others count as abstentions
+  and FAIL the gate — keep manifests clean.
+
+## Workflow
+
+1. Download datasets to a local (uncommitted) dir, e.g. `~/datasets/`.
+   Add `datasets/` to `.gitignore` — media must never enter the repo
+   (AGENTS.md: no PII/PHI fixtures; dataset licenses forbid
+   redistribution).
+2. Write `manifest.jsonl` per dataset (script TBD — T18 follow-up if
+   manual authoring proves error-prone).
+3. Record `sha256sum manifest.jsonl` outputs in the PR description that
+   first reports a gate PASS.
+4. Run:
+
+   ```bash
+   VERITAS_EVAL_FFPP=~/datasets/ffpp \
+   VERITAS_EVAL_OOD=~/datasets/ood \
+   .venv/bin/python benchmarks/eval_gate.py --strict
+   ```
+
+5. On PASS, `docs/eval/gate-result.json` is written automatically —
+   review it, then commit it as gate evidence.
+
+## Dev subset
+
+For local iteration before full datasets land: build a small synthetic
+manifest (~50 authentic + 50 manipulated from any image source) to
+exercise plumbing. It will NOT pass the gate (n too small for OOD,
+metrics meaningless) — it exists only to smoke-test the harness.

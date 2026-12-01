@@ -856,7 +856,7 @@ Reality rows (tier 1):
 
 ### Implementation tasks (Wave-2 plan amendments)
 
-- [ ] **T15 (P1)** — benchmarks/eval_gate.py — add OOD pass/fail criterion
+- [x] **T15 (P1)** — benchmarks/eval_gate.py — add OOD pass/fail criterion
   (per D17), --strict mode (SKIP=fail), write docs/eval/gate-result.json
   artifact (per D19), explicit dataset manifest format replacing
   parent-dir name sniffing (F-E).
@@ -867,7 +867,7 @@ Reality rows (tier 1):
   provenance+authenticity formula, per-verdict scoring policy, OOD
   metric/threshold, serving/re-baseline note (D17/D18/D20). BLOCKS
   detector implementation.
-- [ ] **T18 (P2)** — dataset acquisition runbook — FF++/ASVspoof license
+- [x] **T18 (P2)** — dataset acquisition runbook — FF++/ASVspoof license
   steps, manifest format, hashing, dev subset for local iteration (F-E).
 - [ ] **T19 (P2)** — TASKS.md Wave-2 checklist rewrite to the D4 unit
   (F-G); check off ADR-001.
