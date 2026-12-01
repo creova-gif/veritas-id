@@ -860,7 +860,7 @@ Reality rows (tier 1):
   (per D17), --strict mode (SKIP=fail), write docs/eval/gate-result.json
   artifact (per D19), explicit dataset manifest format replacing
   parent-dir name sniffing (F-E).
-- [ ] **T16 (P1)** — src/veritas_id/scoring.py — get_scorer() hard check:
+- [x] **T16 (P1)** — src/veritas_id/scoring.py — get_scorer() hard check:
   refuse non-Null scorer without fresh PASS artifact (per D19);
   document combined-score contract pointer to ADR-002 (D20).
 - [x] **T17 (P1)** — docs/adr/0002 — trust_score semantics: combined
