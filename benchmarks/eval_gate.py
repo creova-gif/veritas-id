@@ -1,6 +1,11 @@
 """Wave-2 eval gate (ADR-0002 §2): AUC >= 0.96 in-dist, FPR <= 1%,
 OOD AUC >= 0.80 with n >= 200 — all three required for PASS.
 
+Scorer contract: ``score()`` returns P(authentic). Gate metrics are
+computed on suspicion = 1 - P(authentic) so that label 1 (manipulated)
+correlates with higher scores — otherwise a perfect detector would score
+AUC ~0 and FAIL.
+
 This is a GATE, not a benchmark of the verify path. It evaluates a
 candidate scorer (``veritas_id.scoring.TrustScorer``) against labeled
 datasets and writes ``docs/eval/gate-result.json`` — the artifact
@@ -107,7 +112,8 @@ def _score_entries(
         if s is None:
             abstained += 1
             continue
-        scores.append(float(s))
+        # score() returns P(authentic); metrics need suspicion scores.
+        scores.append(round(1.0 - float(s), 4))
         labels.append(int(e["_y"]))
     if abstained:
         print(f"WARN: {name}: {abstained} files missing/unscorable/abstained")

@@ -83,6 +83,9 @@ class _UnivFDScorer:
             with torch.no_grad():
                 out = self._model.get_image_features(**inputs)
                 feats = getattr(out, "pooler_output", out)
+                # HF CLIP pooler_output is NOT unit-norm (~11.6); the head
+                # is trained on L2-normalized features (train_head.py).
+                feats = torch.nn.functional.normalize(feats.float(), dim=-1)
                 logit = self._head(feats).squeeze(-1)
                 p_fake = float(torch.sigmoid(logit).item())
             return round(min(max(1.0 - p_fake, 0.0), 1.0), 4)
