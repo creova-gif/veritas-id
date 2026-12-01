@@ -8,4 +8,35 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest ruff mypy pydantic && ruff check src tests && mypy src && pytest
+      - name: Install pinned deps
+        run: |
+          pip install -e '.[dev]' pip-audit==2.7.3
+          pip freeze > /tmp/constraints.txt
+      - name: Lint
+        run: ruff check src api tests tools benchmarks demo
+      - name: Typecheck
+        run: mypy src api
+      - name: Test
+        env:
+          VERITAS_TRUST_ANCHORS_PATH: tests/fixtures/ca.pem
+        run: pytest tests/ -q
+      - name: Vulnerability audit
+        run: pip-audit -r /tmp/constraints.txt
+  bench:
+    # p95 target is [estimated] with no baseline — non-blocking in Wave 1
+    # (eng OV-F15); flip to blocking once a baseline exists.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev]'
+      - name: Regenerate fixtures
+        run: python tools/gen_fixtures.py
+      - name: Latency benchmark
+        env:
+          PYTHONPATH: src
+          VERITAS_TRUST_ANCHORS_PATH: tests/fixtures/ca.pem
+        run: python benchmarks/verify_bench.py 100

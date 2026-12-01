@@ -14,6 +14,11 @@ B2B developer platforms, video/podcast SaaS tools, fintech KYC/onboarding teams,
 ## 3. Tech Stack
 Rust (c2pa-rs/ring -> WASM/PyO3), TypeScript (@simplewebauthn), Python FastAPI, PyTorch/NIM detectors, GCP Cloud Run, Firestore.
 
+> **Deferral status (2026-12-01):** Wave 1 ships Python FastAPI + c2pa-python
+> only. Rust/WASM, WebAuthn, PyTorch/NIM detectors, and Firestore are
+> deferred — see TODOS.md + docs/adr/0001-python-only-wave1.md. Pricing
+> figures in §2 are hypotheses pending a cost model (PEND-03), not claims.
+
 ## 4. Evaluation & Acceptance Thresholds
 p95 C2PA verify < 150ms; >= 0.96 ROC-AUC on FaceForensics++/ASVspoof; <= 1% false-positive rate on compressed authentic media.
 

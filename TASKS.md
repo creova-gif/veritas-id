@@ -1,5 +1,11 @@
 # veritas-id — Execution Checklist
 
+> **Deferral status (2026-12-01, CEO+eng review):** Wave 1 is Python-only —
+> Rust SDK/WASM, ML trust score + eval gate, WebAuthn binding design, and
+> API-key metering are DEFERRED; see TODOS.md and docs/adr/0001-python-only-wave1.md.
+> "/v1/verify returning trust score" below means the reserved `trust_score`
+> field (null until Wave 2); crypto status + provenance verdict ships now.
+
 ## Wave 1: Day 1–5 Setup
 - [ ] Initialize sdk/ (Rust/Python), api/ (FastAPI), and docs/THREAT_MODEL.md
 - [ ] Implement C2PA manifest signing & verification for JPEG/PNG assets
