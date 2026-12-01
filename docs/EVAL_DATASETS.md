@@ -60,3 +60,20 @@ For local iteration before full datasets land: build a small synthetic
 manifest (~50 authentic + 50 manipulated from any image source) to
 exercise plumbing. It will NOT pass the gate (n too small for OOD,
 metrics meaningless) — it exists only to smoke-test the harness.
+
+## Detector weights (UnivFD adapter)
+
+The `univfd` scorer needs two weight sources:
+
+1. **CLIP backbone** — `openai/clip-vit-base-patch32` auto-downloads from
+   Hugging Face on first `score()` (~600MB, cached in `~/.cache/huggingface`).
+   Set `HF_HUB_OFFLINE=1` + pre-seed the cache for air-gapped deploys.
+2. **Linear head** — `VERITAS_UNIVFD_HEAD=/path/to/head.pt`. Format:
+   `state_dict` or `{"weight": [1,512], "bias": [1]}` where positive
+   logit => fake. Obtain by exporting the official UnivFD probe
+   (github.com/WisconsinAIVision/UniversalFakeDetect, trained on
+   ProGAN/LSUN) or training on FF++ train split — do NOT commit weights
+   to the repo; record `sha256[:12]` in gate-result.json (automatic).
+
+`VERITAS_ML_ENABLED=1` activates scoring only when `gate_passed()`
+authorizes the head's exact sha — see ADR-0002 §2.

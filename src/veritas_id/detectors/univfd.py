@@ -81,7 +81,8 @@ class _UnivFDScorer:
             img = Image.open(io.BytesIO(data)).convert("RGB")
             inputs = self._processor(images=img, return_tensors="pt")
             with torch.no_grad():
-                feats = self._model.get_image_features(**inputs)
+                out = self._model.get_image_features(**inputs)
+                feats = getattr(out, "pooler_output", out)
                 logit = self._head(feats).squeeze(-1)
                 p_fake = float(torch.sigmoid(logit).item())
             return round(min(max(1.0 - p_fake, 0.0), 1.0), 4)
