@@ -30,6 +30,13 @@ dev = [
 fixtures = [
     "pillow>=10",
 ]
+# Wave-2 detector stack (D21: UnivFD-style CLIP ViT-B/32). Heavy deps —
+# install only where scoring runs: `pip install -e .[ml]`.
+ml = [
+    "torch>=2.4",
+    "transformers>=4.44",
+    "pillow>=10",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
@@ -43,6 +50,12 @@ mypy_path = "src:."
 module = "c2pa.*"
 follow_untyped_imports = true
 disable_error_code = ["import-untyped"]
+
+# ml extra is optional — not installed in CI/dev by default
+[[tool.mypy.overrides]]
+module = ["torch.*", "transformers.*", "PIL.*"]
+ignore_missing_imports = true
+follow_untyped_imports = true
 
 [tool.ruff]
 target-version = "py312"

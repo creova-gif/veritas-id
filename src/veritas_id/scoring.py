@@ -69,7 +69,7 @@ def combined_trust_score(
         return None, None
     prov = PROVENANCE_BY_VERDICT.get(verdict, 0.5)
     score = round(w_prov * prov + (1.0 - w_prov) * authenticity, 4)
-    detail = {
+    detail: dict[str, float | str] = {
         "formula_version": FORMULA_VERSION,
         "w_prov": w_prov,
         "authenticity": round(authenticity, 4),
@@ -133,5 +133,17 @@ def get_scorer() -> TrustScorer:
 
     ``score()`` returns P(authentic) — the raw detector signal measured
     by the eval gate. Callers combine it via ``combined_trust_score``.
+
+    ``VERITAS_ML_ENABLED=1`` activates the registered detector adapter
+    (currently UnivFD ViT-B/32, D21) — but only when ``gate_passed()``
+    authorizes its exact weights. Any missing prerequisite falls back to
+    NullScorer: the flag can never activate an unevaluated model.
     """
-    return NullScorer()
+    if os.environ.get("VERITAS_ML_ENABLED") != "1":
+        return NullScorer()
+    try:
+        from veritas_id.detectors.univfd import create_univfd_scorer
+    except ImportError:
+        return NullScorer()
+    scorer = create_univfd_scorer()
+    return scorer if scorer is not None else NullScorer()

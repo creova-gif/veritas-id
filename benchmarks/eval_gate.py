@@ -171,6 +171,10 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    # Eval mode: candidate scorers skip the gate_passed() check — the
+    # gate exists to produce the PASS artifact, so it cannot require one.
+    os.environ["VERITAS_EVAL_MODE"] = "1"
+
     from veritas_id.scoring import get_scorer
 
     scorer = get_scorer()

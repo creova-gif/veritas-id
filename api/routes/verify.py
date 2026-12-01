@@ -8,6 +8,7 @@ The 415 layer is the INNER file: outer request is always multipart.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import os
@@ -87,7 +88,9 @@ async def verify(
             detail="unsupported media type",
         )
     start = time.perf_counter()
-    result = verify_manifest(data, mime)
+    # D18: scoring inference is blocking CPU work — run the whole verify
+    # off the event loop so a slow detector cannot stall other requests.
+    result = await asyncio.to_thread(verify_manifest, data, mime)
     latency_ms = (time.perf_counter() - start) * 1000
     METRICS["verify_total"] += 1
     METRICS["verify_latency_ms_sum"] += latency_ms
