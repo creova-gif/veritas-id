@@ -263,7 +263,12 @@ def main() -> int:
     try:
         auc = _roc_auc(all_scores, all_labels)
         neg_scores = sorted(s for s, y in zip(all_scores, all_labels) if y == 0)
-        thr_idx = max(0, int(len(neg_scores) * (1 - FPR_THRESHOLD)) - 1)
+        # Operating threshold = smallest neg score with at most
+        # FPR_THRESHOLD fraction of negatives at/above it. Count allowed
+        # false positives explicitly — float quantile indexing overshoots
+        # on small eval sets (600 negs -> 7/600 = 1.17% > 1%).
+        allowed_fp = int(len(neg_scores) * FPR_THRESHOLD)
+        thr_idx = max(0, len(neg_scores) - allowed_fp)
         thr = neg_scores[min(thr_idx, len(neg_scores) - 1)] if neg_scores else 0.5
         fpr = _fpr_at_threshold(all_scores, all_labels, thr)
     except ValueError as exc:
