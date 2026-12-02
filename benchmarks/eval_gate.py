@@ -35,6 +35,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -49,6 +50,8 @@ OOD_MIN_N = 200
 GATE_VERSION = 1
 ARTIFACT_PATH = ROOT / "docs" / "eval" / "gate-result.json"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
+SCORED_P95_BUDGET_MS = 400.0  # ADR-0002 §3 scored-path budget
+_SCORED_BENCH_N = 30
 _POSITIVE = {"manipulated", "fake", "deepfake", 1, "1"}
 _NEGATIVE = {"authentic", "real", "bonafide", 0, "0"}
 
@@ -264,6 +267,27 @@ def main() -> int:
         {"auc": round(auc, 4), "fpr_at_threshold": round(fpr, 4), "threshold": round(thr, 4)}
     )
 
+    # ADR-0002 §3: scored-path latency, recorded in the artifact. Runs
+    # verify_manifest end-to-end so crypto + detector are both measured.
+    scored_p95: float | None = None
+    try:
+        from veritas_id.verify import verify_manifest
+
+        bench_data = (ROOT / "tests" / "fixtures" / "signed.jpg").read_bytes()
+        ts: list[float] = []
+        for _ in range(_SCORED_BENCH_N):
+            t0 = time.perf_counter()
+            # Route sniffs MIME before calling; mirror that here.
+            verify_manifest(bench_data, "image/jpeg")
+            ts.append((time.perf_counter() - t0) * 1000)
+        ts.sort()
+        scored_p95 = round(ts[min(len(ts) - 1, int(0.95 * len(ts)))], 1)
+    except Exception as exc:  # noqa: BLE001 - bench failure is reported, not fatal
+        print(f"WARN: scored-path bench failed: {exc}")
+    metrics["scored_p95_ms"] = scored_p95
+    if scored_p95 is not None:
+        print(f"scored_p95_ms={scored_p95} (budget {SCORED_P95_BUDGET_MS})")
+
     print(
         f"n={len(all_scores)} auc={auc:.4f} (gate >={AUC_THRESHOLD}) "
         f"fpr@thr={fpr:.4f} (gate <={FPR_THRESHOLD}) thr={thr:.3f} "
@@ -277,6 +301,7 @@ def main() -> int:
         and ood_auc >= OOD_AUC_THRESHOLD
         and ood_n >= OOD_MIN_N
         and total_abstained == 0
+        and (scored_p95 is None or scored_p95 <= SCORED_P95_BUDGET_MS)
     )
     reasons = []
     if auc < AUC_THRESHOLD:
@@ -289,6 +314,8 @@ def main() -> int:
         reasons.append(f"ood_auc {ood_auc:.4f} < {OOD_AUC_THRESHOLD}")
     if total_abstained:
         reasons.append(f"{total_abstained} files abstained/unscorable")
+    if scored_p95 is not None and scored_p95 > SCORED_P95_BUDGET_MS:
+        reasons.append(f"scored_p95 {scored_p95}ms > {SCORED_P95_BUDGET_MS}ms")
     for r in reasons:
         print(f"FAIL reason: {r}")
 

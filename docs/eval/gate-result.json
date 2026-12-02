@@ -1,6 +1,6 @@
 {
   "gate_version": 1,
-  "timestamp": "2026-12-01T18:24:43.347575+00:00",
+  "timestamp": "2026-12-01T23:13:06.725672+00:00",
   "verdict": "FAIL",
   "scorer_id": "univfd-vitb32",
   "scorer_version": "372f2fffe267",
@@ -27,6 +27,7 @@
     "ood_n": 300,
     "auc": 0.961,
     "fpr_at_threshold": 0.015,
-    "threshold": 0.5296
+    "threshold": 0.5296,
+    "scored_p95_ms": 0.9
   }
 }
