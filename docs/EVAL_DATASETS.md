@@ -86,11 +86,17 @@ The `univfd` scorer needs two weight sources:
    Hugging Face on first `score()` (~600MB, cached in `~/.cache/huggingface`).
    Set `HF_HUB_OFFLINE=1` + pre-seed the cache for air-gapped deploys.
 2. **Linear head** — `VERITAS_UNIVFD_HEAD=/path/to/head.pt`. Format:
-   `state_dict` or `{"weight": [1,512], "bias": [1]}` where positive
-   logit => fake. Obtain by exporting the official UnivFD probe
-   (github.com/WisconsinAIVision/UniversalFakeDetect, trained on
-   ProGAN/LSUN) or training on FF++ train split — do NOT commit weights
-   to the repo; record `sha256[:12]` in gate-result.json (automatic).
+   `state_dict` or `{"weight": [1,D], "bias": [1]}` where D matches the
+   backbone's embedding dim (512 for ViT-B/32, 768 for ViT-L/14) and
+   positive logit => fake. Train via `train_head.py` (below); do NOT
+   commit weights to the repo — `sha256[:12]` is recorded in
+   gate-result.json automatically.
+
+**Backbone choice (dev-eval, `docs/eval/DEV_EXPERIMENTS.md`):**
+`openai/clip-vit-large-patch14` is the current candidate — OOD AUC 0.705
+vs 0.547 for ViT-B/32 on public substitute data. If L/14 is used, set
+`VERITAS_UNIVFD_MODEL=openai/clip-vit-large-patch14` at serve time and
+re-check the 400ms scored-path budget (D18) on production hardware.
 
 `VERITAS_ML_ENABLED=1` activates scoring only when `gate_passed()`
 authorizes the head's exact sha — see ADR-0002 §2.
@@ -103,8 +109,12 @@ FF++ *train* split for training, keep test/OOD splits for the gate):
 
 ```bash
 PYTHONPATH=src .venv/bin/python benchmarks/train_head.py \
-    --manifest /path/to/ffpp-train --out /path/to/head.pt
+    --manifest /path/to/ffpp-train --out /path/to/head.pt \
+    --model openai/clip-vit-large-patch14 --epochs 150
 ```
+
+(`--model` accepts any AutoModel vision encoder — CLIP and SigLIP
+families verified; dev matrix in `docs/eval/DEV_EXPERIMENTS.md`.)
 
 Features are cached to `<out>.features.npz` keyed by manifest sha256, so
 re-runs are fast. Positive logit => manipulated, matching the adapter's
