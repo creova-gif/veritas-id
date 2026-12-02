@@ -28,12 +28,14 @@ designed before implementation.
   The gate now includes an OOD pass/fail criterion and writes a recorded
   `docs/eval/gate-result.json` artifact that `get_scorer()` hard-checks —
   an unevaluated scorer cannot reach callers.
-- **Wave-2 scaffolding landed (2026-12-01):** `src/veritas_id/scoring.py`
-  defines the `TrustScorer` protocol + `NullScorer` (the only permitted
-  scorer pre-gate; `VERITAS_ML_ENABLED=1` is a no-op until a gated detector
-  exists). `benchmarks/eval_gate.py` implements the gate: AUC>=0.96 +
-  FPR<=1% on FF++/ASVspoof env-configured datasets, OOD slice reported,
-  honest SKIP when datasets absent. Detector stack itself still TODO.
+- **Wave-2 status (2026-12-02):** detector stack LANDED —
+  `src/veritas_id/detectors/univfd.py` (frozen encoder + linear probe,
+  backbone via `VERITAS_UNIVFD_MODEL`), `benchmarks/train_head.py`,
+  `benchmarks/build_manifest.py`, hardened `gate_passed()`. Dev-eval on
+  public substitute data: best OOD AUC 0.705 (CLIP ViT-L/14) vs the 0.80
+  gate — matrix in `docs/eval/DEV_EXPERIMENTS.md`. Remaining: licensed
+  FF++/OOD acquisition → retrain → `eval_gate.py --strict` → PASS
+  activates `VERITAS_ML_ENABLED=1` automatically.
 
 ## WebAuthn attestation binding
 
@@ -42,7 +44,12 @@ designed before implementation.
   this artifact" (0A two-signal gap). Formalized per D5 answer A.
 - **Requirement before building:** attestation MUST bind to the artifact
   hash — the WebAuthn signature/challenge must cover the C2PA asset digest,
-  not just the API request. Design doc required before any implementation.
+  not just the API request. **Design doc now exists:**
+  `docs/design/webauthn-binding.md` (challenge = domain-separated
+  SHA-256 over asset+manifest digests+nonce; assertion verified
+  server-side; attestation reported separately from trust_score).
+  Remaining gate: implementation needs the credential-registration
+  decision and a Python↔@simplewebauthn verification path (§7).
 - **Stack note:** `@simplewebauthn` (Layer-1) remains the intended library.
 
 ## API-key auth + usage metering
