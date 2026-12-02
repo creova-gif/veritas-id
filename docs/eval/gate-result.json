@@ -1,18 +1,18 @@
 {
   "gate_version": 1,
-  "timestamp": "2026-12-02T00:07:14.578016+00:00",
+  "timestamp": "2026-12-02T11:56:20.725131+00:00",
   "verdict": "FAIL",
-  "scorer_id": "univfd-vitb32",
-  "scorer_version": "9c4d4a733dfc",
+  "scorer_id": "univfd-vitlargepatch14",
+  "scorer_version": "1c0574732337",
   "formula_version": "fv1",
   "w_prov": 0.5,
   "datasets": [
     {
       "name": "ffpp",
-      "manifest_sha256": "67145555992d1520c378adb9bfd3e5e84b62581110e25c7cf2d85737f29b0975",
-      "n_pos": 200,
-      "n_neg": 200,
-      "n_scored": 400
+      "manifest_sha256": "e347880cdfa3e638f0e6aceb89313b96f3d84e7770c74f5549f8cdc2aa79a0aa",
+      "n_pos": 600,
+      "n_neg": 600,
+      "n_scored": 1200
     },
     {
       "name": "ood",
@@ -23,11 +23,11 @@
     }
   ],
   "metrics": {
-    "ood_auc": 0.5265555555555556,
+    "ood_auc": 0.705,
     "ood_n": 300,
-    "auc": 0.9757,
-    "fpr_at_threshold": 0.015,
-    "threshold": 0.5215,
-    "scored_p95_ms": 79.8
+    "auc": 0.9961,
+    "fpr_at_threshold": 0.01,
+    "threshold": 0.3808,
+    "scored_p95_ms": 1094.0
   }
 }
