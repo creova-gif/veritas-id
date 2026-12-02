@@ -35,6 +35,7 @@ inswapper+DF40 images. `ood/`: Hemg set.
 | CLIP ViT-L/14 (OpenAI) | linear, 400ep | 5,180 (3 gen) | 0.9954 | 0.010 | 0.681 | >budget† |
 | CLIP ViT-L/14 (LAION2B) | linear, 150ep | 5,180 (3 gen) | 0.9935 | 0.010 | 0.493 | >budget† |
 | SigLIP-L/16@256 | linear, 150ep | 5,180 (3 gen) | 0.9958 | 0.010 | 0.489 | >budget† |
+| CLIP ViT-B/32 | linear, 150ep | 5,180 aug (jpeg-crop q65-95) | 0.9850 | 0.010 | 0.549 | ~400ms |
 
 \* after the FPR threshold off-by-one fix (e526e5b).
 † host under heavy contention from parallel agent processes; isolated
@@ -55,7 +56,12 @@ scorer latency is ~23ms (B/32) and ~4× that for L/14-class models.
 3. **150 epochs > 400 epochs** on L/14 (0.705 vs 0.681): the probe
    overfits generator artifacts with more training. Early stopping or
    stronger regularization is worth revisiting on real data.
-4. **Latency trade-off is real.** L/14 roughly quadruples scorer cost.
+4. **Augmentation does not rescue OOD.** JPEG-recompression + random
+   crop (q65–95, 85–100% scale) on the full 5,180-image train set moved
+   B/32 OOD 0.547 → 0.549 — noise. OOD failure is not a compression
+   artifact; it is missing generator/scene diversity that only FF++
+   scale provides.
+5. **Latency trade-off is real.** L/14 roughly quadruples scorer cost.
    scored_p95 measured 266–550ms across runs vs the 400ms ADR-0002 §3
    budget — achievable on quiet hardware, risky under CPU contention.
    If L/14 wins on FF++, D18 (serving shape) likely needs revisiting
