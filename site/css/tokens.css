@@ -19,16 +19,16 @@
   --paper-300: #E3DED1;
 
   /* signal (verified) — phosphor */
-  --signal-600: #0A7A56;
-  --signal-500: #0FB97F;
-  --signal-400: #3AE2A4;
-  --signal-100: #D9F7EA;
-  --signal-50: #E8FBF2;
+  --signal-600: #96690A;
+  --signal-500: #E8A820;
+  --signal-400: #F5CE6E;
+  --signal-100: #FBF0D9;
+  --signal-50: #FBF0D9;
 
   /* caution (review / partial trust) */
   --caution-600: #8A5A00;
-  --caution-500: #B97F0E;
-  --caution-100: #FBEFD3;
+  --caution-500: #D97A1F;
+  --caution-100: #FBE3D2;
 
   /* alert (invalid / tampered) */
   --alert-700: #8F1D1D;

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docs — VeritasID API reference · verify, anchors, keys, webhooks</title>
+<meta name="description" content="VeritasID API reference: POST /v1/verify, trust anchors, API keys, webhooks, errors, and rate limits.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="VeritasID home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="30" r="24" fill="#060A12"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#E8A820" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#E8A820"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#241A04" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-word">Veritas<span class="brand-id">ID</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="product.html">Product</a>
+      <a href="docs.html" aria-current="page">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="security.html">Security</a>
+      <a class="nav-cta" href="index.html#demo">Try the demo</a>
+    </nav>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="section-inner">
+      <p class="eyebrow">Docs · API v1</p>
+      <h1>Verify anything. In one call.</h1>
+      <p class="section-lede">
+        Base URL <code>https://api.veritasid.dev</code> — or self-host the FastAPI
+        service. Authenticate with a workspace API key. Verdicts are data:
+        a bad asset still returns 200.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner docs-layout">
+      <aside class="docs-side" aria-label="Docs sections">
+        <span class="docs-side-label">Reference</span>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#verify">POST /v1/verify</a>
+        <a href="#anchors">Trust anchors</a>
+        <a href="#keys">API keys</a>
+        <a href="#webhooks">Webhooks</a>
+        <a href="#errors">Errors</a>
+        <a href="#limits">Rate limits</a>
+      </aside>
+
+      <div class="doc-block" id="quickstart">
+        <p class="eyebrow">Quickstart</p>
+        <h2>First verdict in 60 seconds.</h2>
+        <ol>
+          <li>Create a workspace and API key in the console.</li>
+          <li>POST a JPEG or PNG — URL or base64 — to <code>/v1/verify</code>.</li>
+          <li>Branch on <code>verdict</code>. That's the whole API.</li>
+        </ol>
+        <div class="api-grid">
+          <div class="code-panel">
+            <div class="code-bar"><span>curl</span><button class="copy-btn" data-copy="qs-curl">Copy</button></div>
+            <pre><code id="qs-curl">curl -X POST https://api.veritasid.dev/v1/verify \
+  -H "Authorization: Bearer vk_live_…" \
+  -F "file=@asset.jpg"</code></pre>
+          </div>
+          <div class="code-panel">
+            <div class="code-bar"><span>200 OK</span><button class="copy-btn" data-copy="qs-json">Copy</button></div>
+            <pre><code id="qs-json">{
+  "verdict": "valid",
+  "manifest_summary": {
+    "title": "Product launch still",
+    "signature_info": { "issuer": "did:web:…" }
+  },
+  "reason": null,
+  "trust_score": null
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-block" id="verify">
+        <p class="eyebrow">Endpoint</p>
+        <h2>POST /v1/verify</h2>
+        <p>Submit an asset. Returns a signed verdict in ~120ms p95.</p>
+        <table class="endpoint-table param-table">
+          <caption class="visually-hidden">Verify endpoint parameters</caption>
+          <thead>
+            <tr><th scope="col">Param</th><th scope="col">Type</th><th scope="col">Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>file</code></td><td>multipart</td><td>JPEG or PNG, max 25MB</td></tr>
+            <tr><td><code>asset_url</code></td><td>string</td><td>alternative to file upload</td></tr>
+            <tr><td><code>anchor_id</code></td><td>string</td><td>override workspace default trust anchor</td></tr>
+            <tr><td><code>wait</code></td><td>bool</td><td>false → 202 + verdict_id for async polling</td></tr>
+          </tbody>
+        </table>
+        <h3>Response fields</h3>
+        <table class="endpoint-table param-table">
+          <caption class="visually-hidden">Verify response fields</caption>
+          <thead>
+            <tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>verdict</code></td><td>enum</td><td>valid · invalid_signature · untrusted_signer · no_manifest · unsupported_format · parse_error</td></tr>
+            <tr><td><code>manifest_summary</code></td><td>object|null</td><td>title, signature_info.issuer, edit history</td></tr>
+            <tr><td><code>reason</code></td><td>string|null</td><td>human-readable explanation on non-valid verdicts</td></tr>
+            <tr><td><code>trust_score</code></td><td>float|null</td><td>reserved for Wave 2 ML scoring — always null today</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="doc-block" id="anchors">
+        <p class="eyebrow">Trust anchors</p>
+        <h2>Trust is a policy you set.</h2>
+        <p>Anchors are the issuers your workspace trusts — registered as
+        <code>did:web</code> identifiers or X.509 certificate chains. A signature
+        that verifies cryptographically but isn't anchored returns
+        <code>untrusted_signer</code>, not <code>valid</code>.</p>
+        <ul>
+          <li><strong>Register:</strong> <code>POST /v1/anchors</code> with the anchor document.</li>
+          <li><strong>Revoke:</strong> instant — subsequent verdicts against it flip to <code>untrusted_signer</code>.</li>
+          <li><strong>Default:</strong> one anchor per workspace applies when <code>anchor_id</code> is omitted.</li>
+        </ul>
+        <div class="code-panel">
+          <div class="code-bar"><span>anchor document</span></div>
+          <pre><code>{
+  "id": "anchor_8f2k",
+  "type": "did:web",
+  "did": "did:web:camera.vendor.com",
+  "status": "active"
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="doc-block" id="keys">
+        <p class="eyebrow">Auth</p>
+        <h2>API keys.</h2>
+        <p>Keys look like <code>vk_live_…</code> / <code>vk_test_…</code>, are shown
+        once at creation, and stored hashed. Scopes: <code>verify:write</code>,
+        <code>anchors:manage</code>, <code>webhooks:manage</code>.</p>
+        <ul>
+          <li>Rotate keys without downtime — old key stays valid for a grace window.</li>
+          <li>CI-only keys can be scoped to <code>verify:write</code> with no console access.</li>
+          <li>Every key use is audit-logged with timestamp and IP.</li>
+        </ul>
+      </div>
+
+      <div class="doc-block" id="webhooks">
+        <p class="eyebrow">Webhooks</p>
+        <h2>Verdicts, pushed.</h2>
+        <p>Subscribe to <code>verdict.completed</code>, <code>verdict.invalid_signature</code>,
+        <code>anchor.registered</code>, <code>anchor.revoked</code>, and
+        <code>key.rotated</code>. Payloads are signed with Ed25519 — verify with our
+        published public key before trusting them.</p>
+        <table class="endpoint-table param-table">
+          <caption class="visually-hidden">Webhook delivery policy</caption>
+          <thead>
+            <tr><th scope="col">Policy</th><th scope="col">Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Attempts</td><td>5 over 24h — 2s → 5m → 30m → 2h → 12h backoff</td></tr>
+            <tr><td>Auto-disable</td><td>after 72h of consecutive failures</td></tr>
+            <tr><td>Signature</td><td>Ed25519 over raw body, header <code>X-Veritas-Signature</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="doc-block" id="errors">
+        <p class="eyebrow">Errors</p>
+        <h2>HTTP errors vs verdicts.</h2>
+        <p>A verification that finds a tampered asset is a <em>success</em> — the
+        API worked. Reserve non-200s for request-level failures.</p>
+        <table class="endpoint-table param-table">
+          <caption class="visually-hidden">HTTP error codes</caption>
+          <thead>
+            <tr><th scope="col">Code</th><th scope="col">Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>400</code></td><td>bad_request — malformed input</td></tr>
+            <tr><td><code>401</code></td><td>unauthorized — missing/invalid key</td></tr>
+            <tr><td><code>413</code></td><td>payload_too_large — over 25MB</td></tr>
+            <tr><td><code>422</code></td><td>unsupported_media — not JPEG/PNG</td></tr>
+            <tr><td><code>429</code></td><td>rate_limited — see below</td></tr>
+            <tr><td><code>503</code></td><td>verifier_unavailable — retry with backoff</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="doc-block" id="limits">
+        <p class="eyebrow">Limits</p>
+        <h2>Rate limits.</h2>
+        <ul>
+          <li><strong>Hosted API:</strong> 60 requests/min per key on Developer, higher tiers on Scale/Enterprise.</li>
+          <li><strong>Upload cap:</strong> 25MB per request, enforced before parsing.</li>
+          <li><strong>Self-hosted:</strong> you set the limits — the service ships with sane defaults.</li>
+        </ul>
+        <p class="section-note">v1 is stable. Breaking changes ship as v2, never silently.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="cta-band">
+  <div class="section-inner">
+    <h2>Try it without an account.</h2>
+    <p>The homepage console runs real verifications when the API is up — simulated verdicts otherwise.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="index.html#demo">Open the demo</a>
+      <a class="btn btn-ghost" href="pricing.html">See pricing</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <svg class="brand-mark brand-mark-sm" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="30" r="24" fill="#F6F4EE"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#E8A820" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#E8A820"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#060A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p>VeritasID — cryptographic identity for the open web.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="product.html">Product</a>
+      <a href="docs.html">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="security.html">Security</a>
+      <a href="../docs/THREAT_MODEL.md">Threat model</a>
+      <a href="../brand/guidelines/brand-guidelines.md">Brand</a>
+    </nav>
+    <p class="footer-legal">© <span id="year">2026</span> VeritasID. MIT SDK · Open-core.</p>
+  </div>
+</footer>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>

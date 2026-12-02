@@ -54,8 +54,8 @@ Full token values live in `../tokens/tokens.json` and `../tokens/tokens.css`.
 |---|---|---|---|
 | Ink | `ink.900` | `#060A12` | Primary text, seals, dark surfaces |
 | Paper | `paper.100` | `#F6F4EE` | Page background, inverse text |
-| Signal | `signal.500` | `#0FB97F` | Verified/valid, primary accent |
-| Caution | `caution.500` | `#B97F0E` | Review, partial trust |
+| Signal | `signal.500` | `#E8A820` | Verified/valid, primary accent |
+| Caution | `caution.500` | `#D97A1F` | Review, partial trust |
 | Alert | `alert.600` | `#B3261E` | Invalid, tampered, errors |
 
 **Verdict semantics (API-aligned, do not repurpose):**

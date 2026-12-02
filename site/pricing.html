@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — VeritasID · Pay per proof, not per seat</title>
+<meta name="description" content="VeritasID pricing: free MIT-licensed SDK, hosted verification tiers, and enterprise deployment. Pay per proof, not per seat.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="VeritasID home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="30" r="24" fill="#060A12"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#E8A820" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#E8A820"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#241A04" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-word">Veritas<span class="brand-id">ID</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="product.html">Product</a>
+      <a href="docs.html">Docs</a>
+      <a href="pricing.html" aria-current="page">Pricing</a>
+      <a href="security.html">Security</a>
+      <a class="nav-cta" href="index.html#demo">Try the demo</a>
+    </nav>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="section-inner">
+      <p class="eyebrow">Pricing</p>
+      <h1>Pay per proof, not per seat.</h1>
+      <p class="section-lede">
+        Verdicts are data — we never meter your team's reading of them.
+        Figures are indicative pending the Wave-2 cost model; the structure
+        is what ships.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="price-grid">
+        <article class="price-card">
+          <h3>Developer</h3>
+          <p class="price"><span class="price-amount">$0</span></p>
+          <ul>
+            <li>MIT-licensed SDK, self-hosted</li>
+            <li>Provenance verification only</li>
+            <li>Community support</li>
+            <li>Bring your own trust anchors</li>
+          </ul>
+          <a class="btn btn-ghost" href="docs.html#quickstart">Get started</a>
+        </article>
+        <article class="price-card price-card-featured">
+          <h3>Scale</h3>
+          <p class="price"><span class="price-amount">$99</span><span class="price-per">/mo</span></p>
+          <ul>
+            <li>Hosted <code>/v1/verify</code>, 100k checks/mo</li>
+            <li>Console, audit log &amp; usage dashboard</li>
+            <li>Webhooks + verified badge</li>
+            <li>Hard cap — no surprise bills</li>
+          </ul>
+          <a class="btn btn-primary" href="#">Start Scale</a>
+        </article>
+        <article class="price-card">
+          <h3>Enterprise</h3>
+          <p class="price"><span class="price-amount">Custom</span></p>
+          <ul>
+            <li>On-prem or VPC deployment</li>
+            <li>WebAuthn agent identity</li>
+            <li>Custom anchors, SSO, audit export</li>
+            <li><code>trust_score</code> access post-eval-gate</li>
+          </ul>
+          <a class="btn btn-ghost" href="#">Talk to us</a>
+        </article>
+      </div>
+      <p class="section-note">Verdict semantics are identical across tiers — <code>valid</code> means the same thing on Free as on Enterprise.</p>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="section-inner">
+      <p class="eyebrow">Compare</p>
+      <h2 class="section-title">What's actually different.</h2>
+      <div class="verdict-table-wrap">
+        <table class="verdict-table">
+          <caption class="visually-hidden">Plan comparison</caption>
+          <thead>
+            <tr><th scope="col">Capability</th><th scope="col">Developer</th><th scope="col">Scale</th><th scope="col">Enterprise</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>SDK + self-hosted verify</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Hosted <code>/v1/verify</code></td><td>—</td><td>100k/mo</td><td>custom volume</td></tr>
+            <tr><td>Trust anchor management</td><td>file-based</td><td>console + API</td><td>SSO + policy</td></tr>
+            <tr><td>Webhooks &amp; badge</td><td>—</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Audit log export</td><td>—</td><td>✓</td><td>✓ + SIEM</td></tr>
+            <tr><td><code>trust_score</code> (Wave 2)</td><td>eval access</td><td>✓ post-gate</td><td>✓ post-gate</td></tr>
+            <tr><td>Agent identity (WebAuthn)</td><td>—</td><td>—</td><td>✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner">
+      <p class="eyebrow">FAQ</p>
+      <h2 class="section-title">Fair questions.</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>What counts as a "verification"?</summary>
+          <div class="faq-body"><p>One <code>POST /v1/verify</code> call that returns a verdict. Re-polling an async verdict, webhook deliveries, and console reads are free.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>What happens when I hit the monthly cap?</summary>
+          <div class="faq-body"><p>Requests return <code>429 rate_limited</code> — we never bill overages silently. Upgrade or wait for the cycle reset.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Is the SDK really free?</summary>
+          <div class="faq-body"><p>Yes — MIT licensed, self-hosted, forever. The hosted API and console are the paid surface.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>When does <code>trust_score</code> ship?</summary>
+          <div class="faq-body"><p>When multi-modal detectors clear a ≥0.96 ROC-AUC eval bar on our datasets. Until then the field returns <code>null</code> — reserved, honest, never guessed.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I self-host everything?</summary>
+          <div class="faq-body"><p>Yes — the FastAPI service runs anywhere Python does. Enterprise adds VPC/on-prem packaging and SSO.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="cta-band">
+  <div class="section-inner">
+    <h2>Start free. Scale when the verdicts matter.</h2>
+    <p>The MIT SDK is free forever — the hosted API is $99/mo when you outgrow self-hosting.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="index.html#demo">Try the demo</a>
+      <a class="btn btn-ghost" href="docs.html">Read the docs</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <svg class="brand-mark brand-mark-sm" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="30" r="24" fill="#F6F4EE"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#E8A820" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#E8A820"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#060A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p>VeritasID — cryptographic identity for the open web.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="product.html">Product</a>
+      <a href="docs.html">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="security.html">Security</a>
+      <a href="../docs/THREAT_MODEL.md">Threat model</a>
+      <a href="../brand/guidelines/brand-guidelines.md">Brand</a>
+    </nav>
+    <p class="footer-legal">© <span id="year">2026</span> VeritasID. MIT SDK · Open-core.</p>
+  </div>
+</footer>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>

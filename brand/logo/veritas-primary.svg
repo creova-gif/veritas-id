@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 72" role="img" aria-label="VeritasID">
   <g transform="translate(6 6) scale(0.94)">
     <circle cx="32" cy="30" r="24" fill="#060A12"/>
-    <path d="M20 21 L32 39 L44 21" fill="none" stroke="#0FB97F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="48" cy="47" r="10" fill="#0FB97F"/>
-    <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#F6F4EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 21 L32 39 L44 21" fill="none" stroke="#E8A820" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="48" cy="47" r="10" fill="#E8A820"/>
+    <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#241A04" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <text x="78" y="45" font-family="Space Grotesk, Georgia, serif" font-weight="600" font-size="38" fill="#060A12" letter-spacing="0.5">Veritas</text>
-  <text x="252" y="44" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="500" font-size="17" fill="#0FB97F" letter-spacing="3">ID</text>
+  <text x="252" y="44" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="500" font-size="17" fill="#E8A820" letter-spacing="3">ID</text>
 </svg>

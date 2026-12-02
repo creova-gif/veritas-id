@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security — VeritasID · Verification you can audit</title>
+<meta name="description" content="VeritasID security: your trust anchors, your policy. Threat model, data handling, rate limits, and audit logging.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="VeritasID home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="30" r="24" fill="#060A12"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#E8A820" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#E8A820"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#241A04" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-word">Veritas<span class="brand-id">ID</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="product.html">Product</a>
+      <a href="docs.html">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="security.html" aria-current="page">Security</a>
+      <a class="nav-cta" href="index.html#demo">Try the demo</a>
+    </nav>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="section-inner">
+      <p class="eyebrow">Security &amp; trust</p>
+      <h1>Verification you can audit.</h1>
+      <p class="section-lede">
+        We verify provenance — we don't get to decide what you trust.
+        Anchors, policies, and verdicts are yours; the threat model is public.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner security-grid">
+      <div>
+        <p class="eyebrow">Trust model</p>
+        <h2 class="section-title">Your anchors, your policy.</h2>
+        <p>
+          Trust anchors are yours, not ours. Signature verification runs against
+          the CA set you configure via <code>VERITAS_TRUST_ANCHORS_PATH</code> —
+          a compromised default store can't silently validate an attacker's
+          manifest.
+        </p>
+        <p>
+          Anchors support <code>did:web</code> and X.509 chains. Revocation is
+          instant; a revoked anchor flips subsequent verdicts to
+          <code>untrusted_signer</code> rather than silently passing.
+        </p>
+        <a class="btn btn-ghost" href="../docs/THREAT_MODEL.md">Read the threat model</a>
+      </div>
+      <ul class="security-list">
+        <li><strong>25MB upload cap</strong><span>per-request size enforcement</span></li>
+        <li><strong>60 req/min/key</strong><span>token-bucket rate limiting</span></li>
+        <li><strong>Redis counters</strong><span>consistent limits across replicas</span></li>
+        <li><strong>Structured errors</strong><span>no stack traces, no internals leaked</span></li>
+        <li><strong>Deterministic tests</strong><span>every verdict path is unit-tested</span></li>
+        <li><strong>Signed fixtures</strong><span>demo assets use throwaway keys</span></li>
+        <li><strong>Ed25519 webhooks</strong><span>verify deliveries before trusting</span></li>
+        <li><strong>Audit log</strong><span>keys, anchors, verdicts — exportable</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-dark">
+    <div class="section-inner">
+      <p class="eyebrow eyebrow-light">Threat model</p>
+      <h2 class="section-title">What we defend against — and what we don't claim.</h2>
+      <div class="verdict-table-wrap">
+        <table class="verdict-table">
+          <caption class="visually-hidden">Threat model summary</caption>
+          <thead>
+            <tr><th scope="col">Threat</th><th scope="col">Mitigation</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Manifest stripping</td>
+              <td><code>no_manifest</code> verdict — honest "unknown", never "valid"</td>
+              <td><span class="chip chip-valid">covered</span></td>
+            </tr>
+            <tr>
+              <td>Signature forgery</td>
+              <td>C2PA manifest signature verification against your anchors</td>
+              <td><span class="chip chip-valid">covered</span></td>
+            </tr>
+            <tr>
+              <td>Anchor confusion</td>
+              <td>Per-workspace anchor sets; <code>untrusted_signer</code> is distinct from <code>valid</code></td>
+              <td><span class="chip chip-valid">covered</span></td>
+            </tr>
+            <tr>
+              <td>Resource exhaustion</td>
+              <td>25MB cap, rate limits, streaming parse — no unbounded buffers</td>
+              <td><span class="chip chip-valid">covered</span></td>
+            </tr>
+            <tr>
+              <td>Replay attacks</td>
+              <td>Manifest timestamps surfaced in <code>manifest_summary</code>; freshness policy is yours</td>
+              <td><span class="chip chip-neutral">policy</span></td>
+            </tr>
+            <tr>
+              <td>Synthetic media (no manifest)</td>
+              <td><code>trust_score</code> — gated on ≥0.96 ROC-AUC eval before shipping</td>
+              <td><span class="chip chip-neutral">wave 2</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section-note section-note-light">
+        Full methodology: <code>docs/THREAT_MODEL.md</code> in the repository —
+        reviewed before each wave, updated when the eval gate changes.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-inner security-grid">
+      <div>
+        <p class="eyebrow">Data handling</p>
+        <h2 class="section-title">We verify. We don't hoard.</h2>
+        <p>
+          Uploaded assets are parsed for their manifest and discarded — we store
+          verdicts, hashes, and metadata, never your files. Self-hosted
+          deployments keep everything inside your perimeter by definition.
+        </p>
+      </div>
+      <ul class="security-list">
+        <li><strong>Assets</strong><span>processed in memory, not persisted</span></li>
+        <li><strong>Verdicts</strong><span>stored with asset hash + timestamp</span></li>
+        <li><strong>Keys</strong><span>shown once, stored hashed (argon2)</span></li>
+        <li><strong>Logs</strong><span>no PII, no file contents, structured JSON</span></li>
+        <li><strong>Deletion</strong><span>workspace purge removes all verdicts</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<section class="cta-band">
+  <div class="section-inner">
+    <h2>Audit us. Then trust the verdicts.</h2>
+    <p>The threat model is public — the code is MIT.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="index.html#demo">Try the demo</a>
+      <a class="btn btn-ghost" href="../docs/THREAT_MODEL.md">Threat model</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <svg class="brand-mark brand-mark-sm" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="30" r="24" fill="#F6F4EE"/>
+        <path d="M20 21 L32 39 L44 21" fill="none" stroke="#E8A820" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="47" r="10" fill="#E8A820"/>
+        <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#060A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p>VeritasID — cryptographic identity for the open web.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="product.html">Product</a>
+      <a href="docs.html">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="security.html">Security</a>
+      <a href="../docs/THREAT_MODEL.md">Threat model</a>
+      <a href="../brand/guidelines/brand-guidelines.md">Brand</a>
+    </nav>
+    <p class="footer-legal">© <span id="year">2026</span> VeritasID. MIT SDK · Open-core.</p>
+  </div>
+</footer>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>
