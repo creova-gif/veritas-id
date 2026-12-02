@@ -80,7 +80,7 @@ def main() -> int:
     ap.add_argument("--batch", type=int, default=32)
     args = ap.parse_args()
 
-    from transformers import CLIPModel, CLIPProcessor
+    from transformers import AutoImageProcessor, AutoModel
 
     entries, manifest_sha = _load_manifest(args.manifest, "train")
     cache = Path(args.out).with_suffix(".features.npz")
@@ -92,8 +92,8 @@ def main() -> int:
             X, y = z["X"], z["y"]
             print(f"cache hit: {cache} ({len(y)} samples)")
     if X is None or y is None:
-        model = CLIPModel.from_pretrained(args.model).eval()
-        processor = CLIPProcessor.from_pretrained(args.model)
+        model = AutoModel.from_pretrained(args.model).eval()
+        processor = AutoImageProcessor.from_pretrained(args.model)
         X, y = _extract_features(model, processor, entries, args.batch)
         np.savez(cache, X=X, y=y, manifest_sha=manifest_sha)
         print(f"features: {X.shape}, cached -> {cache}")

@@ -65,13 +65,15 @@ class _UnivFDScorer:
         if self._model is not None:
             return
         import torch
-        from transformers import CLIPModel, CLIPProcessor
+        from transformers import AutoImageProcessor, AutoModel
 
         head_path = Path(os.environ[_HEAD_ENV])
         model_name = _clip_model()
-        self._model = CLIPModel.from_pretrained(model_name)
+        # AutoModel/AutoProcessor cover CLIP and SigLIP families; both
+        # expose get_image_features returning pooled image embeddings.
+        self._model = AutoModel.from_pretrained(model_name)
         self._model.eval()
-        self._processor = CLIPProcessor.from_pretrained(model_name)
+        self._processor = AutoImageProcessor.from_pretrained(model_name)
         state = torch.load(head_path, map_location="cpu", weights_only=True)
         if "state_dict" in state:
             state = state["state_dict"]
