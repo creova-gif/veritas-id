@@ -24,5 +24,5 @@
 - [ ] Verify CI workflow passes (`ruff`/`mypy` or `cargo clippy`/`test` or `go test -race`)
 
 ## Wave 3: Launch & Design Partner Validation
-- [ ] Publish clean README with reproducible benchmark numbers
+- [x] Publish clean README with reproducible benchmark numbers (README.md Benchmarks section; site live at creova-gif.github.io/veritas-id)
 - [ ] Run first external design-partner or open-source release

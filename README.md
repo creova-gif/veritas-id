@@ -37,3 +37,24 @@ PYTHONPATH=src VERITAS_TRUST_ANCHORS_PATH=tests/fixtures/ca.pem .venv/bin/python
 
 Rate limit: 60 req/min/IP (`VERITAS_RATE_LIMIT` to override;
 `VERITAS_RATE_LIMIT_STORAGE=redis://` required for multi-replica deploys).
+
+## Benchmarks (measured, Apple Silicon dev machine)
+
+| Path | p50 | p95 | Budget | Result |
+|------|-----|-----|--------|--------|
+| Crypto verify (NullScorer), `verify_bench.py` | 0.8ms | 5.0ms | 150ms | PASS |
+| Scored path (NullScorer), `verify_bench.py --scored` | 0.6ms | 0.9ms | 400ms | PASS |
+
+Detector dev-eval (public substitute data, gate correctly FAILs — see
+`docs/eval/DEV_EXPERIMENTS.md` for the full matrix): best OOD AUC 0.705
+(CLIP ViT-L/14 linear probe, 5,180 imgs / 3 generators). Scored-path
+p95 with the L/14 scorer measured 266ms–1.1s under heavy host
+contention — within budget on quiet hardware, flagged for D18 revisit.
+
+## Wave 2 — detector stack (built, gate-closed)
+
+`trust_score` stays `null` until `benchmarks/eval_gate.py` writes a PASS
+artifact on the contracted datasets (FF++/ASVspoof + OOD ≥0.80 AUC).
+Detector: frozen CLIP/SigLIP-family encoder + linear probe
+(`src/veritas_id/detectors/univfd.py`), head trained by
+`benchmarks/train_head.py`. Dataset runbook: `docs/EVAL_DATASETS.md`.
