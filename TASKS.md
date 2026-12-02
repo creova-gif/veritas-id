@@ -18,7 +18,7 @@
 - [x] Eval gate v2: manifest.jsonl contract, OOD AUC>=0.80/n>=200, --strict, gate-result.json artifact (benchmarks/eval_gate.py)
 - [x] gate_passed() hard check — scorer activation requires fresh PASS artifact (src/veritas_id/scoring.py)
 - [x] Dataset acquisition runbook (docs/EVAL_DATASETS.md)
-- [x] Detector stack: UnivFD ViT-B/32 adapter (src/veritas_id/detectors/univfd.py) + train_head.py + ml extra; dev-eval pipeline proven on public data (in-dist AUC 0.961, OOD 0.52 → gate correctly FAILs)
+- [x] Detector stack: UnivFD adapter (src/veritas_id/detectors/univfd.py, backbone via VERITAS_UNIVFD_MODEL) + train_head.py + ml extra; dev-eval matrix in docs/eval/DEV_EXPERIMENTS.md — best dev OOD 0.705 (CLIP ViT-L/14), gate correctly FAILs pending FF++
 - [ ] eval_gate PASS on real FF++/OOD data — needs licensed datasets (docs/EVAL_DATASETS.md), then train head on FF++ train split and rerun gate
 - [ ] Implement core pipeline + deterministic unit/eval tests
 - [ ] Verify CI workflow passes (`ruff`/`mypy` or `cargo clippy`/`test` or `go test -race`)
