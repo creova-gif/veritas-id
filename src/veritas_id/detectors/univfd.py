@@ -26,7 +26,22 @@ from typing import Any
 SCORER_ID = "univfd-vitb32"
 _CLIP_MODEL = "openai/clip-vit-base-patch32"
 _HEAD_ENV = "VERITAS_UNIVFD_HEAD"
+_MODEL_ENV = "VERITAS_UNIVFD_MODEL"
 _MIME_EXTS = {"image/jpeg", "image/png"}
+
+
+def _clip_model() -> str:
+    return os.environ.get(_MODEL_ENV, _CLIP_MODEL)
+
+
+def _scorer_id() -> str:
+    """Scorer identity includes the backbone — a different CLIP model is a
+    different scorer and must not share a gate artifact."""
+    model = _clip_model()
+    if model == _CLIP_MODEL:
+        return SCORER_ID
+    tag = model.rsplit("/", 1)[-1].removeprefix("clip-").replace("-", "")
+    return f"univfd-{tag}"
 
 
 class UnivFDRuntimeError(RuntimeError):
@@ -53,9 +68,10 @@ class _UnivFDScorer:
         from transformers import CLIPModel, CLIPProcessor
 
         head_path = Path(os.environ[_HEAD_ENV])
-        self._model = CLIPModel.from_pretrained(_CLIP_MODEL)
+        model_name = _clip_model()
+        self._model = CLIPModel.from_pretrained(model_name)
         self._model.eval()
-        self._processor = CLIPProcessor.from_pretrained(_CLIP_MODEL)
+        self._processor = CLIPProcessor.from_pretrained(model_name)
         state = torch.load(head_path, map_location="cpu", weights_only=True)
         if "state_dict" in state:
             state = state["state_dict"]
@@ -115,11 +131,14 @@ def create_univfd_scorer() -> _UnivFDScorer | None:
     from veritas_id.scoring import gate_passed
 
     version = _head_version(head)
+    scorer_id = _scorer_id()
     # VERITAS_EVAL_MODE=1 is set only by benchmarks/eval_gate.py: the gate
     # must evaluate a candidate BEFORE a PASS artifact can exist
     # (bootstrap). Production paths never set it.
     if os.environ.get("VERITAS_EVAL_MODE") != "1" and not gate_passed(
-        scorer_id=SCORER_ID, scorer_version=version
+        scorer_id=scorer_id, scorer_version=version
     ):
         return None
-    return _UnivFDScorer(version)
+    scorer = _UnivFDScorer(version)
+    scorer.scorer_id = scorer_id
+    return scorer
