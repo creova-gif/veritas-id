@@ -104,10 +104,11 @@ def _mime_for(entry: dict[str, Any]) -> str:
 
 def _score_entries(
     scorer: Any, entries: list[dict[str, Any]], name: str
-) -> tuple[list[float], list[int], int]:
-    """Score entries; returns (scores, labels, abstained_count)."""
+) -> tuple[list[float], list[int], list[str], int]:
+    """Score entries; returns (scores, labels, generators, abstained)."""
     scores: list[float] = []
     labels: list[int] = []
+    generators: list[str] = []
     abstained = 0
     for e in entries:
         p = Path(str(e["_abspath"]))
@@ -125,9 +126,48 @@ def _score_entries(
         # score() returns P(authentic); metrics need suspicion scores.
         scores.append(round(1.0 - float(s), 4))
         labels.append(int(e["_y"]))
+        generators.append(str(e.get("generator") or "unknown"))
     if abstained:
         print(f"WARN: {name}: {abstained} files missing/unscorable/abstained")
-    return scores, labels, abstained
+    return scores, labels, generators, abstained
+
+
+def _per_generator_metrics(
+    scores: list[float], labels: list[int], generators: list[str], thr: float
+) -> dict[str, Any]:
+    """Break metrics down by manifest ``generator`` field.
+
+    FF++ manifests tag fakes with the manipulation method and reals with
+    ``youtube-original``, so groups rarely contain both classes — report
+    n_pos/n_neg, TPR@thr for manipulated groups, and AUC only where a
+    group happens to have both.
+    """
+    groups: dict[str, dict[str, Any]] = {}
+    for s, y, g in zip(scores, labels, generators):
+        grp = groups.setdefault(g, {"scores": [], "labels": []})
+        grp["scores"].append(s)
+        grp["labels"].append(y)
+    out: dict[str, Any] = {}
+    for g, grp in sorted(groups.items()):
+        gs, gy = grp["scores"], grp["labels"]
+        n_pos = sum(gy)
+        n_neg = len(gy) - n_pos
+        entry: dict[str, Any] = {"n": len(gy), "n_pos": n_pos, "n_neg": n_neg}
+        if n_pos:
+            entry["tpr_at_threshold"] = round(
+                sum(1 for s, y in zip(gs, gy) if y == 1 and s >= thr) / n_pos, 4
+            )
+        if n_neg:
+            entry["fpr_at_threshold"] = round(
+                sum(1 for s, y in zip(gs, gy) if y == 0 and s >= thr) / n_neg, 4
+            )
+        if n_pos and n_neg and len(gs) >= 4:
+            try:
+                entry["auc"] = round(_roc_auc(gs, gy), 4)
+            except ValueError:
+                pass
+        out[g] = entry
+    return out
 
 
 def _roc_auc(scores: list[float], labels: list[int]) -> float:
@@ -213,9 +253,12 @@ def main() -> int:
     all_labels: list[int] = []
     total_abstained = 0
     try:
+        gen_scores: list[float] = []
+        gen_labels: list[int] = []
+        gen_names: list[str] = []
         for name, d in configured.items():
             entries, sha = _load_manifest(d, name)
-            s, y, ab = _score_entries(scorer, entries, name)
+            s, y, g, ab = _score_entries(scorer, entries, name)
             total_abstained += ab
             datasets_meta.append(
                 {
@@ -228,6 +271,9 @@ def main() -> int:
             )
             all_scores.extend(s)
             all_labels.extend(y)
+            gen_scores.extend(s)
+            gen_labels.extend(y)
+            gen_names.extend(g)
     except (OSError, ValueError) as exc:
         print(f"FAIL: dataset error: {exc}")
         _write_artifact("FAIL", scorer, datasets_meta, {})
@@ -239,7 +285,7 @@ def main() -> int:
     if ood_dir:
         try:
             ood_entries, ood_sha = _load_manifest(ood_dir, "ood")
-            os_, oy, oab = _score_entries(scorer, ood_entries, "ood")
+            os_, oy, _og, oab = _score_entries(scorer, ood_entries, "ood")
             total_abstained += oab
             if len(os_) >= 2 and 0 < sum(oy) < len(oy):
                 ood_auc = _roc_auc(os_, oy)
@@ -277,6 +323,9 @@ def main() -> int:
         return 1
     metrics.update(
         {"auc": round(auc, 4), "fpr_at_threshold": round(fpr, 4), "threshold": round(thr, 4)}
+    )
+    metrics["per_generator"] = _per_generator_metrics(
+        gen_scores, gen_labels, gen_names, thr
     )
 
     # ADR-0002 §3: scored-path latency, recorded in the artifact. Runs
