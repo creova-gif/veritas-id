@@ -93,3 +93,15 @@ Features are cached to `<out>.features.npz` keyed by manifest sha256, so
 re-runs are fast. Positive logit => manipulated, matching the adapter's
 `P(authentic) = 1 - sigmoid(logit)` convention. The output's sha256[:12]
 becomes `scorer_version` — record it when citing gate results.
+
+## Artifact integrity note
+
+`gate-result.json` records each dataset's `manifest_sha256` and counts —
+that is the audit trail. `gate_passed()` enforces verdict/freshness/
+scorer-id **and** requires the contracted dataset names (ffpp or
+asvspoof + ood), but it cannot verify manifest *contents* are truly
+FF++/ASVspoof. A PASS produced from substitute datasets under those env
+names would mechanically activate the scorer — so only run
+`eval_gate.py` against the contracted datasets when the artifact will
+be used for activation. Dev runs should point `VERITAS_GATE_RESULT_PATH`
+at a scratch location or accept that the artifact is dev-only.

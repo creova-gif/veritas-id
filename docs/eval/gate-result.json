@@ -1,9 +1,9 @@
 {
   "gate_version": 1,
-  "timestamp": "2026-12-01T23:13:06.725672+00:00",
+  "timestamp": "2026-12-02T00:07:14.578016+00:00",
   "verdict": "FAIL",
   "scorer_id": "univfd-vitb32",
-  "scorer_version": "372f2fffe267",
+  "scorer_version": "9c4d4a733dfc",
   "formula_version": "fv1",
   "w_prov": 0.5,
   "datasets": [
@@ -23,11 +23,11 @@
     }
   ],
   "metrics": {
-    "ood_auc": 0.5208,
+    "ood_auc": 0.5265555555555556,
     "ood_n": 300,
-    "auc": 0.961,
+    "auc": 0.9757,
     "fpr_at_threshold": 0.015,
-    "threshold": 0.5296,
-    "scored_p95_ms": 0.9
+    "threshold": 0.5215,
+    "scored_p95_ms": 79.8
   }
 }
