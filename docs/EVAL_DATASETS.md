@@ -39,8 +39,25 @@ gate (`benchmarks/eval_gate.py`) requires. Contract: ADR-0002 §2.
    Add `datasets/` to `.gitignore` — media must never enter the repo
    (AGENTS.md: no PII/PHI fixtures; dataset licenses forbid
    redistribution).
-2. Write `manifest.jsonl` per dataset (script TBD — T18 follow-up if
-   manual authoring proves error-prone).
+2. Build `manifest.jsonl` + extracted frames with
+   `benchmarks/build_manifest.py` (requires `ffmpeg`/`ffprobe` on PATH):
+
+   ```bash
+   # FF++ (video -> frames; default 3 evenly-spaced frames/video)
+   python benchmarks/build_manifest.py ffpp \
+       --root ~/datasets/FaceForensics++ --out ~/datasets/ffpp \
+       --frames-per-video 3
+   # subset generators: --methods Deepfakes,Face2Face,FaceSwap,NeuralTextures
+
+   # any existing real/fake image tree (e.g. OOD set)
+   python benchmarks/build_manifest.py images --dir ~/datasets/ood_raw \
+       --out ~/datasets/ood --real-name real --fake-name fake
+   ```
+
+   FF++ tips: keep `c23` (light compression) for the in-dist slice; add a
+   `c40` manifest as a second slice if you want compression robustness.
+   The `youtube-original` generator label marks real frames; manipulated
+   rows carry the forgery method in `generator`.
 3. Record `sha256sum manifest.jsonl` outputs in the PR description that
    first reports a gate PASS.
 4. Run:
