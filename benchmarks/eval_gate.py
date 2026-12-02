@@ -48,7 +48,14 @@ FPR_THRESHOLD = 0.01
 OOD_AUC_THRESHOLD = 0.80
 OOD_MIN_N = 200
 GATE_VERSION = 1
-ARTIFACT_PATH = ROOT / "docs" / "eval" / "gate-result.json"
+# Output path honors the same env override scoring.gate_passed() reads,
+# so dev runs can write a scratch artifact that never activates a scorer.
+ARTIFACT_PATH = Path(
+    os.environ.get(
+        "VERITAS_GATE_RESULT_PATH",
+        str(ROOT / "docs" / "eval" / "gate-result.json"),
+    )
+)
 IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
 SCORED_P95_BUDGET_MS = 400.0  # ADR-0002 §3 scored-path budget
 _SCORED_BENCH_N = 30
