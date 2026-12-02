@@ -1,29 +1,29 @@
 /* VeritasID design tokens — generated from tokens.json. Source of truth for web + print. */
 
 :root {
-  /* ink scale */
-  --ink-900: #0B0F17;
-  --ink-800: #131A29;
-  --ink-700: #1F2A3D;
-  --ink-600: #334155;
-  --ink-500: #5B6B82;
-  --ink-400: #8B98AC;
+  /* ink scale — "void" darks */
+  --ink-900: #060A12;
+  --ink-800: #0A101C;
+  --ink-700: #0D1522;
+  --ink-600: #22304A;
+  --ink-500: #5C6B84;
+  --ink-400: #8494AB;
   --ink-300: #C3CBD8;
   --ink-200: #DFE4EC;
   --ink-100: #EEF1F6;
 
   /* paper */
-  --paper-50: #FBFAF7;
-  --paper-100: #F7F5F0;
+  --paper-50: #FBFAF6;
+  --paper-100: #F6F4EE;
   --paper-200: #EFECE3;
   --paper-300: #E3DED1;
 
-  /* signal (verified) */
-  --signal-600: #0B6E4F;
-  --signal-500: #0E8A5F;
-  --signal-400: #2FAE7E;
-  --signal-100: #DDF2E9;
-  --signal-50: #EFF9F4;
+  /* signal (verified) — phosphor */
+  --signal-600: #0A7A56;
+  --signal-500: #0FB97F;
+  --signal-400: #3AE2A4;
+  --signal-100: #D9F7EA;
+  --signal-50: #E8FBF2;
 
   /* caution (review / partial trust) */
   --caution-600: #8A5A00;
@@ -47,9 +47,9 @@
   --color-text-inverse: var(--paper-100);
 
   /* type */
-  --font-display: Fraunces, Georgia, "Times New Roman", serif;
+  --font-display: "Space Grotesk", Inter, -apple-system, sans-serif;
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --text-display-xl: clamp(3rem, 7vw, 5.5rem);
   --text-display-lg: clamp(2.25rem, 5vw, 3.75rem);

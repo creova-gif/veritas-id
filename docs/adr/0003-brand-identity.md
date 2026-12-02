@@ -1,4 +1,4 @@
-# ADR-0003: VeritasID brand identity — "institutional trust mark" direction
+# ADR-0003: VeritasID brand identity — "phosphor/blacksite" direction
 
 - Status: Accepted (2026-12-01)
 - Context: Wave 1 API is shipping; the venture needs a global-market identity —
@@ -9,9 +9,11 @@
 
 Adopt a single identity system under `brand/` + `site/`:
 
-- **Aesthetic:** institutional/editorial trust mark — Fraunces display serif +
-  Inter + IBM Plex Mono; ink/paper/signal palette; verdict-semantic colors
-  (signal/caution/alert) mapped 1:1 to the API verdict enum.
+- **Aesthetic:** dark-first "phosphor/blacksite" security-tech — void ink
+  surfaces, blueprint grid + registration-mark detailing, mono annotations;
+  Space Grotesk display + Inter + JetBrains Mono; phosphor signal accent;
+  verdict-semantic colors (signal/caution/alert) mapped 1:1 to the API
+  verdict enum. Supersedes the earlier light editorial direction.
 - **Mark:** a seal containing a "verified V" (V resolving into a check) with a
   signal badge; SVG masters in `brand/logo/`.
 - **Tokens:** canonical W3C-style `brand/tokens/tokens.json` mirrored to CSS
@@ -31,8 +33,10 @@ Adopt a single identity system under `brand/` + `site/`:
 
 ## Alternatives Considered
 
-- **Pure dev-tool aesthetic (dark neon, mono-only):** rejected — reads as
-  generic security startup, weak for newsroom/fintech buyers and print.
+- **Pure dev-tool aesthetic (dark neon, mono-only):** adopted in revised form —
+  the final direction *is* dark security-tech, tempered by Space Grotesk
+  display type and phosphor (not neon) signal so it still reads credible to
+  newsroom/fintech buyers and print.
 - **Consumer-friendly gradient/3D:** rejected — undermines forensic credibility.
 - **Buy a brand kit / agency:** deferred — open-core pre-launch budget;
   revisit if design-partner feedback demands a bespoke identity.

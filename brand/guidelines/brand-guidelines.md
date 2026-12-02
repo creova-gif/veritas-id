@@ -3,8 +3,9 @@
 Version 1.0 · 2026-12-01
 
 VeritasID proves whether media, voice, and agent requests come from a verified
-human or an authorized AI agent. The identity must read as **institutional,
-precise, and calm under pressure** — a trust mark, not a startup flourish.
+human or an authorized AI agent. The identity is **dark-first "phosphor/
+blacksite"** — void surfaces, blueprint grids, mono annotations — precise and
+calm under pressure, like a well-run operations floor, not a startup flourish.
 
 ## 1. Positioning
 
@@ -43,7 +44,7 @@ marks.
 - No recoloring outside the approved palette (ink seal, signal glyph/badge,
   paper check).
 - Never place the full-color mark on busy imagery without a paper plate.
-- Never set the wordmark in a typeface other than Fraunces.
+- Never set the wordmark in a typeface other than Space Grotesk.
 
 ## 3. Color
 
@@ -51,9 +52,9 @@ Full token values live in `../tokens/tokens.json` and `../tokens/tokens.css`.
 
 | Role | Token | Hex | Usage |
 |---|---|---|---|
-| Ink | `ink.900` | `#0B0F17` | Primary text, seals, dark surfaces |
-| Paper | `paper.100` | `#F7F5F0` | Page background, inverse text |
-| Signal | `signal.500` | `#0E8A5F` | Verified/valid, primary accent |
+| Ink | `ink.900` | `#060A12` | Primary text, seals, dark surfaces |
+| Paper | `paper.100` | `#F6F4EE` | Page background, inverse text |
+| Signal | `signal.500` | `#0FB97F` | Verified/valid, primary accent |
 | Caution | `caution.500` | `#B97F0E` | Review, partial trust |
 | Alert | `alert.600` | `#B3261E` | Invalid, tampered, errors |
 
@@ -69,14 +70,14 @@ small sizes; alert is reserved for genuine failures — never decorative.
 
 | Role | Family | Use |
 |---|---|---|
-| Display | Fraunces 600 | Headlines, cover titles, pull quotes |
+| Display | Space Grotesk 600 | Headlines, cover titles, pull quotes |
 | Sans | Inter 400–700 | UI, body, navigation |
-| Mono | IBM Plex Mono 400–500 | Code, API fields, verdicts, labels, data |
+| Mono | JetBrains Mono 400–500 | Code, API fields, verdicts, labels, data |
 
-- Headlines: Fraunces, `--leading-tight`, sentence case (not all-caps).
-- Eyebrows/labels: Plex Mono, uppercase, `letter-spacing: 0.12em`, `--text-caption`.
+- Headlines: Space Grotesk, `--leading-tight`, sentence case (not all-caps).
+- Eyebrows/labels: JetBrains Mono, uppercase, `letter-spacing: 0.12em`, `--text-caption`.
 - Body: Inter, `--leading-normal`, max measure ~65ch.
-- Numbers, hashes, verdicts, endpoints: always Plex Mono.
+- Numbers, hashes, verdicts, endpoints: always JetBrains Mono.
 
 ## 5. Layout & grid
 

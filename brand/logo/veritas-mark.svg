@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="VeritasID mark">
   <!-- Seal -->
-  <circle cx="32" cy="30" r="24" fill="#0B0F17"/>
+  <circle cx="32" cy="30" r="24" fill="#060A12"/>
   <!-- Verified V -->
-  <path d="M20 21 L32 39 L44 21" fill="none" stroke="#0E8A5F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 21 L32 39 L44 21" fill="none" stroke="#0FB97F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Verification badge -->
-  <circle cx="48" cy="47" r="10" fill="#0E8A5F"/>
-  <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#F7F5F0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="47" r="10" fill="#0FB97F"/>
+  <path d="M43.5 47 l3.2 3.2 l6.5 -6.8" fill="none" stroke="#F6F4EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

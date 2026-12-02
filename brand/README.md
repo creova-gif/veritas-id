@@ -1,6 +1,6 @@
 # Brand
 
-VeritasID identity system — "institutional trust mark" direction (ADR-0003).
+VeritasID identity system — "phosphor/blacksite security-tech" direction (ADR-0003).
 
 **Canonical design surface:** [Paper — "VeritasID — Brand Identity Kit"](https://app.paper.design/file/01M8S978HNXG6ZNN0MJ86GGXXA)
 (6 pages: brand identity, print collateral, web, strategy/systems, launch assets, product UI).
