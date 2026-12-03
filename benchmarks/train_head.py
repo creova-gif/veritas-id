@@ -78,6 +78,12 @@ def main() -> int:
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument(
+        "--val-frac",
+        type=float,
+        default=0.0,
+        help="hold out this fraction for val AUC reporting (0=off)",
+    )
     args = ap.parse_args()
 
     from transformers import AutoImageProcessor, AutoModel
@@ -105,22 +111,47 @@ def main() -> int:
 
     xt = torch.from_numpy(X)
     yt = torch.from_numpy(y).unsqueeze(1)
+    n = len(xt)
+    g = torch.Generator().manual_seed(0)
+    perm = torch.randperm(n, generator=g)
+    n_val = int(n * args.val_frac) if args.val_frac > 0 else 0
+    val_idx = perm[:n_val]
+    tr_idx = perm[n_val:] if n_val else perm
     head = torch.nn.Linear(X.shape[1], 1)
     opt = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=1e-4)
     loss_fn = torch.nn.BCEWithLogitsLoss()
     head.train()
     for ep in range(args.epochs):
-        perm = torch.randperm(len(xt))
+        batch_perm = tr_idx[torch.randperm(len(tr_idx))]
         total = 0.0
-        for i in range(0, len(xt), args.batch):
-            idx = perm[i : i + args.batch]
+        for i in range(0, len(batch_perm), args.batch):
+            idx = batch_perm[i : i + args.batch]
             opt.zero_grad()
             loss = loss_fn(head(xt[idx]), yt[idx])
             loss.backward()
             opt.step()
             total += loss.item() * len(idx)
         if ep % 5 == 0 or ep == args.epochs - 1:
-            print(f"epoch {ep}: loss={total / len(xt):.4f}")
+            msg = f"epoch {ep}: loss={total / len(tr_idx):.4f}"
+            if n_val:
+                head.eval()
+                with torch.no_grad():
+                    pv = torch.sigmoid(head(xt[val_idx])).squeeze()
+                    yv = yt[val_idx].squeeze()
+                    order = pv.argsort()
+                    ranks = torch.empty(n_val, dtype=torch.double)
+                    ranks[order] = torch.arange(
+                        1, n_val + 1, dtype=torch.double
+                    )
+                    npos = float((yv == 1).sum())
+                    nneg = n_val - npos
+                    auc = (
+                        (ranks[yv == 1].sum() - npos * (npos + 1) / 2)
+                        / (npos * nneg)
+                    ).item() if npos and nneg else float("nan")
+                head.train()
+                msg += f" val_auc={auc:.4f}"
+            print(msg)
     head.eval()
 
     out = Path(args.out)
@@ -135,6 +166,7 @@ def main() -> int:
                 "n": len(y),
                 "n_pos": n_pos,
                 "epochs": args.epochs,
+                "val_frac": args.val_frac,
             },
         },
         out,
