@@ -121,6 +121,17 @@ re-runs are fast. Positive logit => manipulated, matching the adapter's
 `P(authentic) = 1 - sigmoid(logit)` convention. The output's sha256[:12]
 becomes `scorer_version` — record it when citing gate results.
 
+**Train/eval split:** never split FF++ frames randomly — frames from the
+same video must stay together or metrics inflate. Use the group-safe
+split (keys on the manifest `video` field; per-file fallback for image
+sets):
+
+```bash
+python benchmarks/build_manifest.py split \
+    --manifest-dir ~/datasets/ffpp --out-train ~/datasets/ffpp-train \
+    --out-eval ~/datasets/ffpp-eval --frac 0.2
+```
+
 ## Artifact integrity note
 
 `gate-result.json` records each dataset's `manifest_sha256` and counts —

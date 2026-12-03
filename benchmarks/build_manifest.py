@@ -145,6 +145,56 @@ def cmd_images(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_split(args: argparse.Namespace) -> int:
+    """Split a manifest into train/eval dirs with GROUP-LEVEL isolation.
+
+    FF++ frames from the same video must never straddle train/eval —
+    per-frame random splits leak identity and inflate metrics. Groups
+    key on the ``video`` field (ffpp mode) or fall back to one group per
+    file for image manifests. Deterministic via --seed.
+    """
+    import random
+
+    src = Path(args.manifest_dir)
+    rows = [
+        json.loads(line)
+        for line in (src / "manifest.jsonl").read_text().splitlines()
+        if line.strip()
+    ]
+    groups: dict[str, list[dict[str, str]]] = {}
+    for r in rows:
+        key = str(r.get("video") or r.get("path"))
+        groups.setdefault(key, []).append(r)
+
+    keys = sorted(groups)
+    rng = random.Random(args.seed)
+    rng.shuffle(keys)
+    n_eval = max(1, int(len(keys) * args.frac)) if keys else 0
+    eval_keys = set(keys[:n_eval])
+    train_rows = [r for k in keys if k not in eval_keys for r in groups[k]]
+    eval_rows = [r for k in eval_keys for r in groups[k]]
+
+    for out, subset in ((Path(args.out_train), train_rows), (Path(args.out_eval), eval_rows)):
+        out.mkdir(parents=True, exist_ok=True)
+        # Frames live under <src>/frames (ffpp) or per-class dirs (images);
+        # symlink every top-level entry dir so relative paths still resolve.
+        for child in src.iterdir():
+            if child.name == "manifest.jsonl":
+                continue
+            link = out / child.name
+            if not link.exists():
+                try:
+                    link.symlink_to(child.resolve())
+                except OSError:
+                    pass
+        (out / "manifest.jsonl").write_text(
+            "".join(json.dumps(r) + "\n" for r in subset)
+        )
+        n_pos = sum(1 for r in subset if r.get("label") == "manipulated")
+        print(f"{out}: {len(subset)} rows ({n_pos} manipulated)")
+    return 0
+
+
 def _write_manifest(out: Path, entries: list[dict[str, str]]) -> None:
     out.mkdir(parents=True, exist_ok=True)
     mf = out / "manifest.jsonl"
@@ -171,6 +221,16 @@ def main() -> int:
     p.add_argument("--fake-name", default="fake")
     p.add_argument("--source", default=None)
     p.set_defaults(fn=cmd_images)
+
+    p = sub.add_parser(
+        "split", help="group-safe train/eval split of an existing manifest dir"
+    )
+    p.add_argument("--manifest-dir", required=True)
+    p.add_argument("--out-train", required=True)
+    p.add_argument("--out-eval", required=True)
+    p.add_argument("--frac", type=float, default=0.2)
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(fn=cmd_split)
 
     args = ap.parse_args()
     return args.fn(args)
