@@ -103,6 +103,7 @@ def cmd_ffpp(args: argparse.Namespace) -> int:
                         "label": label,
                         "source": "ffpp",
                         "generator": gen,
+                        "compression": video.parent.name,
                         "video": vid_id,
                     }
                 )

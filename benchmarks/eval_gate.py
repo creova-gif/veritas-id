@@ -88,6 +88,11 @@ def _load_manifest(dataset_dir: str, name: str) -> tuple[list[dict[str, Any]], s
         else:
             raise ValueError(f"{name}: manifest.jsonl:{lineno}: bad label {label!r}")
         obj["_abspath"] = str((base / str(obj["path"])).resolve())
+        # Metric slice key: generator alone, or generator@compression when
+        # the manifest carries a compression axis (FF++ c23/c40/raw).
+        gen = str(obj.get("generator") or "unknown")
+        comp = obj.get("compression")
+        obj["_group"] = f"{gen}@{comp}" if comp else gen
         entries.append(obj)
     if not entries:
         raise ValueError(f"{name}: empty manifest")
@@ -126,7 +131,7 @@ def _score_entries(
         # score() returns P(authentic); metrics need suspicion scores.
         scores.append(round(1.0 - float(s), 4))
         labels.append(int(e["_y"]))
-        generators.append(str(e.get("generator") or "unknown"))
+        generators.append(str(e.get("_group") or e.get("generator") or "unknown"))
     if abstained:
         print(f"WARN: {name}: {abstained} files missing/unscorable/abstained")
     return scores, labels, generators, abstained
