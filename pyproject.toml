@@ -9,6 +9,8 @@ where = ["src"]
 name = "veritas-id"
 version = "0.1.0"
 description = "C2PA content-credentials verification API"
+license = { text = "MIT" }
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.9",
