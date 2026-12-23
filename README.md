@@ -1,3 +1,6 @@
+> **Field survey** — an exploration, not a shipping product.
+> The instruments that came out of this practice: [`keelway-verify`](https://github.com/creova-gif/keelway/tree/main/pkgs/keelway-evidence) · [`attestline`](https://github.com/creova-gif/attestline)
+
 # VeritasID: Cryptographic Identity, Deepfake Detection & Internet Trust Layer
 
 - **Spec & GTM Doc:** [VeritasID: Cryptographic Identity, Deepfake Detection & Internet Trust Layer](https://docs.google.com/document/d/1iVnIt1N3He7pKTr1060meqkXACddo8YsD7HvqJJJr3Q/edit?usp=drivesdk&ouid=110227624285917376281)
