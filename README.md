@@ -1,5 +1,12 @@
 > **Field survey** — an exploration, not a shipping product.
 > The instruments that came out of this practice: [`keelway-verify`](https://github.com/creova-gif/keelway/tree/main/pkgs/keelway-evidence) · [`attestline`](https://github.com/creova-gif/attestline)
+<p align="center">
+  <img src="brand/logo/veritas-primary.svg" alt="VeritasID" width="440"/>
+</p>
+
+[![CI](https://github.com/creova-gif/veritas-id/actions/workflows/ci.yml/badge.svg)](https://github.com/creova-gif/veritas-id/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Tier: field survey](https://img.shields.io/badge/tier-field%20survey-4A4D55.svg)](https://github.com/creova-gif)
 
 # VeritasID: Cryptographic Identity, Deepfake Detection & Internet Trust Layer
 
